@@ -140,8 +140,9 @@
 /* 首页英文品牌副名：中文标题下方、打字机副标题上方 */
 #page-header #site-info .site-title-en {
   display: block !important;
-  width: 100% !important;
-  margin-top: 0.5rem !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  margin: 0.5rem auto 0 !important;
   text-align: center !important;
   font-size: clamp(0.7rem, 1.6vw, 0.9rem) !important;
   font-weight: 600;
