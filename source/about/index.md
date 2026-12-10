@@ -5,6 +5,9 @@ type: about
 ---
 
 <style>
+/* 本页主内容已有完整名片（头像/昵称/简介/社交/数据），隐藏侧栏同款博主卡避免重复。仅作用于 about 页。 */
+#body-wrap.type-about #aside-content .card-info { display: none !important; }
+
 .about-v2 {
   --ac: var(--primary);
   --ac-soft: var(--primary-light);
