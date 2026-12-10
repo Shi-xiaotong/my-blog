@@ -140,11 +140,13 @@
 /* 首页英文品牌副名：中文标题下方、打字机副标题上方 */
 #page-header #site-info .site-title-en {
   display: block !important;
+  width: 100% !important;
   margin-top: 0.5rem !important;
+  text-align: center !important;
   font-size: clamp(0.7rem, 1.6vw, 0.9rem) !important;
   font-weight: 600;
   letter-spacing: 0.32em;
-  text-indent: 0.32em;
+  padding-left: 0.32em;  /* 抵消末字符的字距，使视觉居中 */
   color: var(--primary) !important;
   opacity: 0.85;
   text-shadow: none !important;
