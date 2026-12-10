@@ -4,6 +4,8 @@ date: 2026-05-31 12:00:00
 tags: ["AI", "自动化"]
 categories:
   - 技术
+cover: https://img.233002.xyz/blog/hermes-cover.webp
+cover_type: img
 ---
 
 ## 什么是 Hermes Agent

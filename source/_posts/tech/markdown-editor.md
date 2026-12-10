@@ -4,6 +4,8 @@ date: 2026-06-06 20:00:00
 tags: ["博客搭建", "前端", "自动化"]
 categories:
   - 技术
+cover: https://img.233002.xyz/blog/blog-header-1.webp
+cover_type: img
 ---
 
 每次写完博客文章，你是不是也经历过这些？

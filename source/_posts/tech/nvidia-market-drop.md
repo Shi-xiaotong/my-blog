@@ -4,6 +4,8 @@ date: 2026-06-06 22:00:00
 categories:
   - 技术
 tags: ["AI"]
+cover: https://img.233002.xyz/blog/nvidia-drop-chart.webp
+cover_type: img
 ---
 
 5 月 29 日，英伟达股价单日暴跌约 7-8%，市值蒸发约 300 亿美元——折合人民币约 2.2 万亿。

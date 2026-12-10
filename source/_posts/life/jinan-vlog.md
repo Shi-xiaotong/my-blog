@@ -4,6 +4,8 @@ date: 2026-05-23 20:00:00
 categories:
   - 生活
 tags: ["生活"]
+cover: https://img.233002.xyz/blog/jinan-daming-lake-1.webp
+cover_type: img
 ---
 
 > 沿着济南护城河走了半圈，水清得能看见鱼群游过。

@@ -5,6 +5,8 @@ tags: ["Hexo"]
 categories: 技术
 top_img: false
 description: 全面介绍水星引力博客的各项功能：评论信息缓存、背景音乐、看板娘、导航收藏夹、在线工具箱等。
+cover: https://img.233002.xyz/blog/blog-feature-homepage.png
+cover_type: img
 ---
 
 事情是这样的。

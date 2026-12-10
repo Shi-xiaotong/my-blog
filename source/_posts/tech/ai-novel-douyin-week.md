@@ -4,6 +4,8 @@ date: 2026-06-11 21:00:00
 categories:
   - 技术
 tags: ["AI"]
+cover: https://img.233002.xyz/blog/ai-novel-douyin-cover.webp
+cover_type: img
 ---
 
 # 我花了一周用AI写小说发抖音，播放量个位数

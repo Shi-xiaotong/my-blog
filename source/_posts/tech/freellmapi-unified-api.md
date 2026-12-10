@@ -4,6 +4,8 @@ date: 2026-06-15 23:00:00
 categories:
   - 技术
 tags: ["AI工具", "效率"]
+cover: https://img.233002.xyz/blog/freellmapi-arch.webp
+cover_type: img
 ---
 
 你有没有算过，每个月各大 AI 平台给的免费额度加起来有多少？

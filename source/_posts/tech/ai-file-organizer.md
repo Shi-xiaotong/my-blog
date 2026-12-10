@@ -4,6 +4,8 @@ date: 2026-06-06 21:30:00
 categories:
   - 技术
 tags: ["AI工具", "效率"]
+cover: https://img.233002.xyz/blog/file-organizer-cover.webp
+cover_type: img
 ---
 
 你的下载文件夹有多少个文件？我猜至少 200 个。

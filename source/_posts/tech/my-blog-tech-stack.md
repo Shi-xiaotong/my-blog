@@ -4,6 +4,8 @@ date: 2026-05-23 01:30:00
 tags: ["Hexo", "Cloudflare", "AI", "博客搭建", "自动化"]
 categories:
   - 技术
+cover: https://img.233002.xyz/blog/myblog1.webp
+cover_type: img
 ---
 
 > 一个人，一个博客，一段从手工部署到 AI 自动化的折腾之旅。

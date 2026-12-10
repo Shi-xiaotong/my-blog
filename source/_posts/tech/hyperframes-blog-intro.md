@@ -5,6 +5,8 @@ categories:
   - 技术
 tags: ["AI", "踩坑"]
 description: "偶然发现 HyperFrames 这个能把 HTML 渲染成 MP4 的开源项目，于是动手给博客做了个介绍视频。从 38 秒的粗糙第一版到 74 秒的全功能最终版，中间经历了几次迭代和无数踩坑。"
+cover: https://img.233002.xyz/blog/images/hyperframes-workflow.webp
+cover_type: img
 ---
 
 > 本文记录了用 HyperFrames 给自己的博客做一个介绍视频的完整过程，包括踩坑实录和最终效果。

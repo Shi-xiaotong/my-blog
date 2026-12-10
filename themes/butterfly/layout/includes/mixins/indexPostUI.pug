@@ -34,6 +34,26 @@ mixin indexPostUI()
       background-size: 20px 20px;
       pointer-events: none;
     }
+    .post-bg-gradient .gd-cover-text {
+      position: absolute;
+      top: 50%;
+      left: 16px;
+      right: 16px;
+      transform: translateY(-50%);
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+      color: #fff;
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.5;
+      letter-spacing: 0.03em;
+      text-align: center;
+      text-shadow: 0 2px 12px rgba(20,50,90,0.35);
+      word-break: break-word;
+      pointer-events: none;
+    }
   - const indexLayout = theme.index_layout
   - const masonryLayoutClass = [6, 7].includes(indexLayout) ? 'masonry' : ''
   #recent-posts.recent-posts.nc(class=masonryLayoutClass)
@@ -57,6 +77,7 @@ mixin indexPostUI()
                 else
                   div.post-bg.post-bg-gradient(style=`background: ${postCover}`)
                     span.gd-dots
+                    span.gd-cover-text= title
           .recent-post-info(class=noCover)
             a.article-title(href=url_for(link) title=title)
               if globalPageType === 'home' && (article.top || article.sticky > 0)

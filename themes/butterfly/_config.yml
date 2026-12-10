@@ -126,16 +126,16 @@ cover:
   index_enable: true
   aside_enable: false
   archives_enable: false
-  # 当没有设置封面时，显示 CSS 渐变（晴空白 · 低饱和柔和色）
+  # 当没有设置封面时，显示 CSS 渐变（深空蓝 · 品牌色系，纯 CSS 零请求）
   default_cover:
-    - 'linear-gradient(135deg, #BFE3F5 0%, #E8F4FB 100%)'
-    - 'linear-gradient(135deg, #FFD9E2 0%, #FFF0F4 100%)'
-    - 'linear-gradient(135deg, #D6F0E6 0%, #EFFAF6 100%)'
-    - 'linear-gradient(135deg, #FFE9C7 0%, #FFF7EA 100%)'
-    - 'linear-gradient(135deg, #E4DDF7 0%, #F5F1FC 100%)'
-    - 'linear-gradient(135deg, #CFEBFB 0%, #FFE4EC 100%)'
-    - 'linear-gradient(135deg, #FFE0DC 0%, #FFF3F0 100%)'
-    - 'linear-gradient(135deg, #D9E9F7 0%, #EAF3FB 100%)'
+    - 'linear-gradient(135deg, #2C547F 0%, #3A6EA5 100%)'
+    - 'linear-gradient(135deg, #3A6EA5 0%, #6BA6D8 100%)'
+    - 'linear-gradient(135deg, #1F3E5C 0%, #4E83B8 100%)'
+    - 'linear-gradient(135deg, #4E83B8 0%, #9BB8D6 100%)'
+    - 'linear-gradient(135deg, #2C547F 0%, #6BA6D8 100%)'
+    - 'linear-gradient(135deg, #27425F 0%, #3A6EA5 100%)'
+    - 'linear-gradient(135deg, #3A6EA5 0%, #2C547F 100%)'
+    - 'linear-gradient(135deg, #5B8FC0 0%, #9BB8D6 100%)'
 
 # 替换失效图片
 error_img:

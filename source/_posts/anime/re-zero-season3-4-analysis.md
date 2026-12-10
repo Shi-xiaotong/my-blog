@@ -5,6 +5,8 @@ categories:
   - 动漫
 tags: ["动漫"]
 description: "从第三季袭击篇到第四季丧失篇，Re:0 在剧情结构、角色成长和主题表达上到底变了什么。"
+cover: https://img.233002.xyz/blog/rezero/main-tv4c.webp
+cover_type: img
 ---
 > "如果一切都可以重来，那我一定会选择再次遇见你。"
 
