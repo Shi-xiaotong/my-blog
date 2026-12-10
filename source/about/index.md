@@ -435,7 +435,7 @@ type: about
 
 ## 致谢开源项目
 
-本博客基于 Hexo + Butterfly 主题搭建，评论系统使用 CWD，看板娘来自 Live2D Widget。感谢这些优秀的开源项目与作者。
+本博客基于 Hexo + Butterfly 主题搭建，看板娘来自 Live2D Widget。感谢这些优秀的开源项目与作者。
 
 ---
 

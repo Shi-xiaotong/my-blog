@@ -37,11 +37,6 @@ function render(data){
   if(u.created_at)parts.push('注册于 '+u.created_at.split('T')[0]);
   var mt=$('ucMeta');if(mt)mt.textContent=parts.join(' · ');
 
-    // Comment info section
-    var cn=$('ucCommentName');if(cn)cn.textContent=u.display_name||u.email.split('@')[0];
-    var ce=$('ucCommentEmail');if(ce)ce.textContent=u.email||'未绑定邮箱';
-    var cw=$('ucCommentWebsite');if(cw)cw.textContent=u.website||'未设置';
-
     var linked=data.linked||[];
   var types={};
   linked.forEach(function(a){types[a.auth_type]=a.auth_id;});
@@ -195,33 +190,6 @@ if(as)as.onclick=function(){
 var am=$('ucAvatarModal');
 if(am)am.addEventListener('click',function(e){if(e.target===this){var m=$('ucAvatarModal');if(m)m.classList.remove('show');}});
 
-// Website modal events
-var we=$('ucWebsiteEdit');
-if(we)we.onclick=function(){
-  var wm=$('ucWebsiteModal'),wi=$('ucWebsiteInput'),cw=$('ucCommentWebsite');
-  if(wm)wm.classList.add('show');
-  if(wi&&cw)wi.value=cw.textContent!=='未设置'?cw.textContent:'';
-  if(wi)wi.focus();
-};
-var wc=$('ucWebsiteCancel');
-if(wc)wc.onclick=function(){var m=$('ucWebsiteModal');if(m)m.classList.remove('show');};
-var ws=$('ucWebsiteSave');
-if(ws)ws.onclick=function(){
-  var wi=$('ucWebsiteInput');if(!wi)return;
-  var url=wi.value.trim();
-  // 自动补 https://
-  if(url && !/^https?:\/\//i.test(url)){url='https://'+url;}
-  api('/api/auth/profile',{method:'PUT',body:{website:url}}).then(function(d){
-    if(d.error){alert(d.error);return;}
-    var cw=$('ucCommentWebsite');if(cw)cw.textContent=url||'未设置';
-    var u=JSON.parse(localStorage.getItem('anime_user')||'{}');
-    u.website=url;localStorage.setItem('anime_user',JSON.stringify(u));
-    var m=$('ucWebsiteModal');if(m)m.classList.remove('show');
-  });
-};
-var wm=$('ucWebsiteModal');
-if(wm)wm.addEventListener('click',function(e){if(e.target===this)this.classList.remove('show');});
-
 // Password modal events
 var pwdModal=$('ucPwdModal');
 if(pwdModal){
@@ -275,7 +243,6 @@ function load(){
       return;
     }
     render(d);
-    loadHistory();
   }).catch(function(){
     var el=$('ucLoading');if(el)el.style.display='none';
     var nl=$('ucNotLogin');if(nl)nl.style.display='';
@@ -284,42 +251,6 @@ function load(){
 
 // 监听登录状态变化，自动刷新
 try{window.addEventListener('anime_login_change', load);}catch(e){}
-
-function loadHistory(){
-  api('/api/history').then(function(d){
-    var list=d.list||[];
-    var el=$('ucHistoryList');
-    if(!el)return;
-    if(!d.logged_in||list.length===0||!(typeof window.cwdIsAdmin==='function'&&window.cwdIsAdmin())){
-      el.innerHTML='<div class="uc-hint">暂无观看记录</div>';
-      return;
-    }
-    var html='';
-    var show=list.slice(0,5);
-    show.forEach(function(h){
-      var pct=h.duration>0?Math.round(h.position/h.duration*100):0;
-      html+='<div class="uc-history-item" onclick="window.location.href=\'/anime/play/?vod_id='+h.vod_id+'&ep='+h.episode_index+'\'">';
-      if(h.vod_pic)html+='<img src="'+h.vod_pic+'" onerror="this.style.display=\'none\'">';
-      html+='<div class="uc-history-info">';
-      html+='<div class="uc-history-title">'+h.vod_name+'</div>';
-      html+='<div class="uc-history-ep">第'+(h.episode_index+1)+'集 '+(h.episode_name||'')+'</div>';
-      html+='<div class="uc-history-time"><i class="fas fa-clock"></i> '+formatDate(h.updated_at)+'</div>';
-      html+='<div class="uc-history-progress"><div class="uc-pbar"><div class="uc-pfill" style="width:'+pct+'%"></div></div><span class="uc-ppct">'+pct+'%</span></div>';
-      html+='</div></div>';
-    });
-    if(list.length>5){
-      html+='<div class="uc-history-more"><a href="/anime/history/">查看全部 '+list.length+' 条记录 →</a></div>';
-    }
-    el.innerHTML=html;
-  }).catch(function(){
-    var el=$('ucHistoryList');if(el)el.innerHTML='<div class="uc-hint">加载失败</div>';
-  });
-}
-
-function formatDate(s){
-  if(!s)return'-';
-  try{var d=new Date(s.endsWith('Z')?s:s+'Z');return d.toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});}catch(e){return s;}
-}
 
 load();
 }

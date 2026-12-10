@@ -600,9 +600,9 @@ share:
 comments:
   # 最多两个评论系统，第一个将作为默认显示
   # 如果不需要评论，请留空
-  # 选择: Disqus/Disqusjs/Livere/Gitalk/Valine/Waline/Utterances/Facebook Comments/Twikoo/Giscus/Remark42/Artalk/CWD
+  # 选择: Disqus/Disqusjs/Livere/Gitalk/Valine/Waline/Utterances/Facebook Comments/Twikoo/Giscus/Remark42/Artalk
   # 两个评论系统的格式 : Disqus,Waline
-  use: [CWD]
+  use: []
   # 在按钮旁边显示评论名称
   text: true
   # 懒加载：当评论元素进入浏览器视口时加载评论系统
@@ -722,13 +722,6 @@ artalk:
   # 使用 Artalk 访客数作为页面浏览量
   visitor: false
   option:
-
-# CWD 评论系统
-# https://github.com/anghunk/cwd
-cwd:
-  apiBaseUrl: https://cwd-api.233002.xyz
-  siteId: blog
-  lang: zh-CN
 
 # --------------------------------------
 # 聊天服务

@@ -249,7 +249,7 @@ function validate(){
       u._no_password=true;localStorage.setItem('anime_user',JSON.stringify(u));
     }
     render();
-    // 校验完成后再广播一次，确保依赖登录态的门控(影视屋入口/个人中心)及时刷新
+    // 校验完成后再广播一次，确保依赖登录态的组件(个人中心)及时刷新
     try{window.dispatchEvent(new Event('anime_login_change'));}catch(e){}
   })
   .catch(function(){

@@ -9,10 +9,8 @@ const PUBLIC = path.join(ROOT, 'public')
 const SOURCE = path.join(ROOT, 'source')
 
 // 注意：music-player.css / music-player.js 刻意不并入 bundle。
-// 静态页面（如 /anime/）会在运行时动态加载 JS bundle 以获得登录能力，
-// 但这些页面并不引用 CSS bundle。播放器脚本一旦混在 bundle 里，就会出现
-// “DOM 被创建、样式却没加载”的情况——SVG 因没有尺寸约束撑满整屏
-// （表现为页面上出现巨大的三角形/竖条）。让主题页保持独立引用即可。
+// 播放器脚本一旦混在 bundle 里，会出现“DOM 被创建、样式却没加载”的情况——
+// SVG 因没有尺寸约束撑满整屏（表现为页面上出现巨大的三角形/竖条）。
 // CSS 打包顺序 = 层叠顺序，改动前先想清楚谁覆盖谁：
 //   tokens  变量定义（必须第一个）
 //   ui      基础 + 组件（主题页和静态页共用）
@@ -32,7 +30,7 @@ const cssFiles = [
 
 const jsFiles = [
   'js/typed-polyfill.js', 'js/widget-loader.js', 'js/live2d-toggle.js',
-  'js/site-auth.js', 'js/cwd-auth-hook.js',
+  'js/site-auth.js',
   'js/user-center.js',
 ]
 
@@ -51,6 +49,19 @@ function contentHash(content) {
 
 fs.mkdirSync(path.join(PUBLIC, 'assets'), { recursive: true })
 
+// Cloudflare Pages 静态响应头：Hexo 不会复制 source/_headers，这里直接写入 public。
+// CSP 先采用兼容策略（站点含大量内联脚本与游戏），但已禁止混合内容与 iframe 嵌套。
+const headers = `/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; media-src 'self' blob: https:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
+`
+fs.writeFileSync(path.join(PUBLIC, '_headers'), headers)
+console.log('[post-build] 已生成 _headers')
+
 const cssContent = concat(cssFiles, SOURCE)
 const cssHash = contentHash(cssContent)
 const cssBundleName = `bundle.${cssHash}.css`
@@ -68,8 +79,7 @@ fs.writeFileSync(path.join(PUBLIC, 'assets', jsBundleName), jsContent)
 fs.copyFileSync(path.join(PUBLIC, 'assets', jsBundleName), path.join(PUBLIC, 'assets', 'bundle.js'))
 console.log(`[post-build] bundle.js → ${jsBundleName} + bundle.js (${(jsContent.length / 1024).toFixed(1)} KB)`)
 
-// 这两个引用不再被替换成 bundle，主题页会直接加载独立文件；
-// 未引用它们的静态页（/anime/ 等）自然也不会再出现播放器。
+// 这两个引用不再被替换成 bundle，主题页会直接加载独立文件。
 const cssRefs = [
   '/css/tokens.css', '/css/ui.css',
   '/css/theme-skin.css', '/css/butterfly-adapter.css',
@@ -78,7 +88,7 @@ const cssRefs = [
 ]
 const jsRefs = [
   '/js/typed-polyfill.js', '/js/widget-loader.js', '/js/live2d-toggle.js',
-  '/js/site-auth.js', '/js/cwd-auth-hook.js',
+  '/js/site-auth.js',
   '/js/user-center.js',
 ]
 

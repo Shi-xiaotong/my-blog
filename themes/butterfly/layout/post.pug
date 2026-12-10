@@ -30,6 +30,6 @@ block content
     if theme.related_post && theme.related_post.enable
       != related_posts(page,site.posts)
 
-    if page.comments !== false && theme.comments.use
+    if page.comments !== false && theme.comments.use && theme.comments.use.length
       - var commentsJsLoad = true
       !=partial('includes/third-party/comments/index', {}, {cache: true})

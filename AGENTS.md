@@ -3,7 +3,7 @@
 ## Project Overview
 
 Hexo 7 + Butterfly 5.5.4 blog, deployed via Cloudflare Pages (auto-deploy on push to GitHub).
-Content: tech articles, anime, tools, games, plus hand-written life/science/recommendations posts.
+Content: tech articles, anime recommendation/review posts (text only, no player), tools, games, plus hand-written life/science/recommendations posts.
 
 **Tech stack:** Node.js 24, Python 3.11, Hexo, Stylus, Pug, Cloudflare Workers/Pages, R2.
 
@@ -60,82 +60,10 @@ for c in node nodejs; do command -v $c && $c -v; done
 
 ---
 
-## Daily Content Pipeline (GitHub Actions) — ⚠️ DISABLED 2026-11-03
+## Daily Content Pipeline (GitHub Actions) — 已移除
 
-> **状态：已禁用。** `.github/workflows/daily-news.yml` 的 `generate` job 已加 `if: false`（commit `64bd63c`），不再自动生成文章。相关脚本（`run_daily.py`、`generators/`、`scrapers/`）仍保留在仓库，但无自动化入口，仅作历史参考，可手动运行。
-
-### How it works
-- `_scripts/run_daily.py` 曾被 GitHub Actions (`daily-news.yml`) 在每周一 09:00 CST 触发
-- It scrapes AniList (anime), TechCrunch and GitHub Trending, generates articles via Agnes AI, commits to repo
-- Cloudflare Pages auto-detects the push and rebuilds the site
-
-### ⚠️ 题材范围（2026-10-30 起）
-- **综合热搜（微博/百度/头条/抖音/知乎）已停用**，不再生成 daily-news 文章 —— 时政与社会新闻风险高、与博客定位无关
-- 只生成两类：`anime`（动漫）与 `tech`（技术/开源），`editor_decide()` 只允许返回这两种 type
-- `_scripts/scrapers/news_sources.py`、`hot_comments.py`、`fact_fetcher.py` 已无调用方，属死代码
-
-### ⚠️ 标题规则（2026-10-30 起）
-- 自动生成的文章标题要像**一个人在更新博客**，不要像榜单/简报/运营号
-- `anime_writer.py` 与 `tech_writer.py` 的 prompt 里各有一份规则：禁止词表（当季新番、热度榜、速览、今天科技圈有点热闹…）+ 语气示例 + 10~30 字
-- **光写进 prompt 不够**：两处都有 `_validate_title()` 在生成后校验，不合格就带提示重试一次，再不合格用数据里的作品名兜底
-- 合格条件：不含禁用词、长度合格、且**有具体锚点**（作品名，或续作/原创/弃番/完结/制作公司这类具体现象）
-- **正文必须用 `##` 小标题分节**（每部作品一个 `##`），不能用 `**加粗**` 段落冒充小标题——否则目录（TOC）为空、标题装饰显示不出来
-- 生成器兜底：若 AI 仍用独占一行的 `**加粗**` 冒充（`_promote_bold_headings`），会把它们提升为 `##` 小标题
-
-### ⚠️ 去重在数据层，不只是 prompt
-- 动漫：`_filter_excluded()` 在 `format_anime_for_prompt` 之前就剔除近 60 天写过的作品
-  - 两边都做简繁折叠（`_fold`，無職転生 ↔ 无职转生）和去季数后缀（`_variants`，第3期/Ⅲ/Season 2）
-  - 冷门补番角度用 `fetch_top_rated` 前先过滤，不足 5 部就回退当季数据；最终不足 3 部就换数据源，仍不够就少写
-- 技术：`tech_writer._filter_excluded()` 先剔主题重合的新闻，剔完没东西就不写这一期
-- 抽关键词做相似度比较时**必须从原始文本抽**：`_norm()` 会吃掉空格，`Blackwell Ultra` 会变成一个词导致永远匹配不上
-
-### ⚠️ 内容安全闸门
-- `_scripts/content_guard.py`：`scan(text)` 命中敏感题材则返回规则名列表
-  - `run_daily.py` 写盘前调用，命中即丢弃不生成
-  - CI 在 commit 前再跑一次 `python _scripts/content_guard.py --delete <files>`，命中即删
-- 规则表在 `SENSITIVE_RULES`，可按题材类别追加；项目根 `blocklist.txt`（一行一个关键词/正则）可加自定义词，无需改代码
-- 注意：这是**关键词拦截，不是审核**，只能挡明显的时政/案件/灾难类，不能替代人工过目
-
-### The AI Content Generation Flow
-1. `daily-news.py` → `scrape_articles()` → `scrape_content()` → `llm_summarize()`
-2. `llm_summarize()` calls Agnes API directly (NOT through `generators/call_agnes()`)
-3. The response is written to `source/_posts/daily-news/{date}-digest.md`
-
-### ⚠️ CRITICAL: AI Thinking Leakage
-
-**Problem:** Agnes 2.5 Flash outputs its thinking/self-review process into the article content. This includes lines like:
-- `Wait, constraint 6 says '话题之间用 --- 分隔线隔开'`
-- `*Topic 1: FIFA前主席*`
-- `Check tone per topic:`
-- `Self-Correction/Refinement during thought:`
-
-**Two separate cleaning paths exist — both must be maintained:**
-
-#### Path 1: `generators/__init__.py` → `call_agnes()`
-Used by the `generators` module for other article types. Has:
-- `_clean_reasoning_output()` — regex-based cleaning of thinking patterns
-- `extract_article_from_leaky_output()` — tries 4 strategies to find the real article start
-
-#### Path 2: `daily-news.py` → `llm_summarize()`  ← **This one was broken**
-`daily-news.py` has its OWN API call that bypasses `call_agnes()`. The fix was to add the same cleaning logic inline:
-```python
-from generators import extract_article_from_leaky_output, _clean_reasoning_output
-content = _clean_reasoning_output(content)
-_, cleaned = extract_article_from_leaky_output(content)
-```
-
-**When adding new content generators, ALWAYS:**
-1. Use `call_agnes()` from `generators/__init__.py` if possible
-2. If you must call the API directly, import and apply `extract_article_from_leaky_output` + `_clean_reasoning_output`
-3. Add a `description` safety check — the AI thinking text often ends up in the `description` frontmatter field
-
-### AGENTS.md (this file)
-- When adding new rules/pitfalls to this file, also update the cleaning patterns in `_clean_reasoning_output` and `_strip_review` to match
-- The following lists must be kept in sync across files:
-  - `_clean_reasoning_output()` in `generators/__init__.py`
-  - `_strip_review()` in `generators/__init__.py`
-  - `build_post()` safety net in `generators/__init__.py`
-  - `llm_summarize()` in `daily-news.py`
+自动出稿工作流已停用，相关 Python 脚本也已从仓库清理；博客不自动生成文章。
+所有内容均为手写，遵循下方写作规则即可。
 
 ---
 
@@ -215,9 +143,9 @@ Must not appear in generated content:
 - No manual deploy needed — just push to GitHub
 
 ### Workers
-- `workers/src/index.js` — main worker (auth, proxy)
-- `workers/src/auth-worker.js` — OAuth handling
-- Deploy via `wrangler deploy` (separate from Pages)
+- `workers/src/index.js` — auth Worker (登录、注册、OAuth、个人资料)
+- Deploy from `workers/`: `npx wrangler deploy`（与 Pages 分开）
+- `npm run deploy` at repo root only builds static files; Pages deploys on git push.
 
 ### 媒体 / 图片：R2 上传完整流程（图片不进 git）
 
@@ -274,7 +202,7 @@ Must not appear in generated content:
 - **Emotion/OwO**：新表情放 `source/emotion/`，跑 `node source/emotion/generate-owo.cjs` 重生成。
 - **Font Awesome v7**：本地子集 `source/assets/fontawesome/css/fa-subset.min.css`，用 `inject.head` 预加载。
 - **图片 / 后缀坑**：见 Deployment → 媒体 R2 上传流程；改 `.png/.jpg`→`.webp` 前先 `curl -I` 确认目标 webp 存在（同目录 `blog-feature-*` 仅 png 可达，别误改）。
-- **TDZ / AI 思考泄漏**：分别见 Build System → Known Build Failures、Daily Content Pipeline → AI Thinking Leakage。
+- **TDZ**：见 Build System → Known Build Failures。
 
 ---
 
@@ -283,31 +211,21 @@ Must not appear in generated content:
 ```
 my-blog/
 ├── _scripts/
-│   ├── daily-news.py          # Daily news generator (scrape + AI)
-│   ├── run_daily.py           # Entry point for GitHub Actions (DISABLED)
-│   ├── post-build.js          # Build post-processor (CSS/JS bundling)
-│   ├── generators/
-│   │   └── __init__.py        # AI content generation core (cleanup, API, build_post)
-│   └── scrapers/
-│       └── __init__.py        # Web scraping helpers
+│   ├── post-build.js          # 构建后处理：CSS/JS 打包、_headers、图片 WebP
+│   └── clean-search.js        # 搜索索引清理
 ├── source/
-│   ├── _posts/
-│   │   ├── daily-news/        # Daily digest articles (auto-generated, DISABLED)
-│   │   └── tech/              # Tech articles
-│   ├── tools/                 # Tool pages (standalone HTML)
-│   ├── games/                 # Game pages
-│   ├── anime/                 # Anime page
-│   └── emotion/               # Emoticon system (OwO.json + aru/ + twemoji/)
+│   ├── _posts/                # 手写文章（anime[纯文字]/tech/life/science/games/recommendations）
+│   ├── tools/                 # 工具页（独立 HTML）
+│   ├── games/                 # 小游戏页
+│   └── emotion/               # 表情资源
 ├── workers/
-│   └── src/
-│       ├── index.js           # CF Worker main
-│       └── auth-worker.js     # OAuth worker
+│   ├── src/index.js           # 认证 Worker（登录/OAuth/资料）
+│   ├── schema.sql             # D1 schema
+│   └── wrangler.toml          # Worker 配置
 ├── .github/workflows/
-│   └── daily-news.yml         # GitHub Actions daily content (DISABLED 2026-11-03, if:false)
-├── _config.yml                # Hexo config
-├── themes/butterfly/
-│   ├── _config.yml            # Butterfly theme config (inject, menu, colors)
-│   └── layout/                # Pug templates
+│   └── daily-news.yml         # 已禁用（if: false）
+├── _config.yml                # Hexo 配置
+├── themes/butterfly/          # 主题（评论已关闭）
 └── AGENTS.md                  # ← This file
 ```
 
@@ -322,5 +240,3 @@ my-blog/
 - `hexo new essay "主题"` —— 历史 / 科普 / 随笔（`scaffolds/essay.md`）
 
 富标签（note / label / hide / timeline / tabs / blockquote）、禁用手写 `---` 结尾（变剪刀）、必带 `<!-- more -->`、用 `##` 分节出目录等规则，见 **`docs/WRITING.md`**（写稿前先读）。
-
-> 自动稿（anime / tech）排版写死在 `_scripts/generators/*.py` 的 prompt 里，不在此体系。

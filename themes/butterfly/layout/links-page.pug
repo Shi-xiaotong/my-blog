@@ -10,5 +10,5 @@ block content
       .card-content
         #article-container.container
           != page.content
-    if page.comments !== false && theme.comments.use
+    if page.comments !== false && theme.comments.use && theme.comments.use.length
       !=partial('includes/third-party/comments/index', {}, {cache: true})

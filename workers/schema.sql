@@ -1,5 +1,6 @@
--- D1 Database Schema for auth system (anime blog)
--- Synced with workers/src/index.js ensureTables + migrateDatabase
+-- D1 schema for the blog auth Worker
+-- Keep in sync with ensureTables() in workers/src/index.js.
+-- All timestamps produced by D1 use UTC "YYYY-MM-DD HH:MM:SS" text.
 
 CREATE TABLE IF NOT EXISTS anime_users (
   id TEXT PRIMARY KEY,
@@ -8,6 +9,8 @@ CREATE TABLE IF NOT EXISTS anime_users (
   display_name TEXT,
   avatar_url TEXT,
   website TEXT,
+  auth_type TEXT,
+  auth_id TEXT,
   created_at TEXT DEFAULT (datetime('now')),
   updated_at TEXT DEFAULT (datetime('now')),
   last_login TEXT
@@ -28,7 +31,7 @@ CREATE INDEX IF NOT EXISTS idx_aum_provider ON anime_user_auth_methods(auth_type
 
 CREATE TABLE IF NOT EXISTS anime_sessions (
   id TEXT PRIMARY KEY,
-  user_id TEXT NOT NULL,
+  user_id TEXT,
   email TEXT NOT NULL,
   token TEXT UNIQUE NOT NULL,
   created_at TEXT DEFAULT (datetime('now')),
@@ -61,26 +64,17 @@ CREATE TABLE IF NOT EXISTS anime_verify_codes (
 
 CREATE INDEX IF NOT EXISTS idx_avc_email ON anime_verify_codes(email);
 
-CREATE TABLE IF NOT EXISTS anime_history (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  email TEXT NOT NULL,
-  anime_id TEXT NOT NULL,
-  watched_at TEXT DEFAULT (datetime('now')),
-  FOREIGN KEY (email) REFERENCES anime_users(email) ON DELETE CASCADE
+CREATE TABLE IF NOT EXISTS oauth_states (
+  state TEXT PRIMARY KEY,
+  link_token TEXT,
+  created_at TEXT DEFAULT (datetime('now'))
 );
 
-CREATE INDEX IF NOT EXISTS idx_ah_email ON anime_history(email);
-
-CREATE TABLE IF NOT EXISTS anime_danmaku (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  email TEXT NOT NULL,
-  anime_id TEXT NOT NULL,
-  content TEXT NOT NULL,
-  color TEXT DEFAULT '#ffffff',
-  size TEXT DEFAULT 'normal',
-  created_at TEXT DEFAULT (datetime('now')),
-  FOREIGN KEY (email) REFERENCES anime_users(email) ON DELETE CASCADE
+CREATE TABLE IF NOT EXISTS api_attempts (
+  kind TEXT NOT NULL,
+  key TEXT NOT NULL,
+  failures INTEGER DEFAULT 0,
+  locked_until TEXT,
+  last_attempt TEXT DEFAULT (datetime('now')),
+  PRIMARY KEY (kind, key)
 );
-
-CREATE INDEX IF NOT EXISTS idx_ad_anime ON anime_danmaku(anime_id);
-CREATE INDEX IF NOT EXISTS idx_ad_email ON anime_danmaku(email);

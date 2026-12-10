@@ -10,7 +10,7 @@
 
 #article-container
   if page.shuoshuo_url || (site.data.shuoshuo && site.data.shuoshuo.length)
-    if page.comments !== false && theme.comments.use
+    if page.comments !== false && theme.comments.use && theme.comments.use.length
       - commentsJsLoad = true
 
       script.

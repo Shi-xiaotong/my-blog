@@ -88,12 +88,11 @@ document.body.appendChild(s);
 - site-auth.css（用户认证）
 - user-center.css（个人中心）
 
-**6 个 JS → 1 个 bundle.js**
+**5 个 JS → 1 个 bundle.js**
+- typed-polyfill.js
 - widget-loader.js
 - live2d-toggle.js
 - site-auth.js
-- cwd-auth-hook.js
-- music-player.js
 - user-center.js
 
 实现方式：写了一个 `_scripts/post-build.js`，在 `hexo generate` 之后自动运行，合并文件并修改 HTML 引用。

@@ -60,7 +60,9 @@ grep -rn 'check_hostname\|CERT_NONE' _scripts/
 
 这是本次审计发现的最严重问题。
 
-`workers/src/index.js` 的 `/m3u8` 和 `/ts` 端点有 SSRF 防护：
+> 说明：`/m3u8` 与 `/ts` 代理已随影视功能一起移除，本节记录的是当时的修复过程。
+
+`workers/src/index.js` 的 `/m3u8` 和 `/ts` 端点当时有 SSRF 防护：
 
 ```javascript
 let targetUrl;

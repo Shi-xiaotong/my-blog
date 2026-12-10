@@ -5,10 +5,10 @@
   "scripts": {
     "build": "hexo generate && node _scripts/post-build.js",
     "clean": "hexo clean",
-    "deploy": "npm run build && wrangler deploy",
+    "deploy": "npm run build",
     "server": "hexo server",
     "start": "hexo clean && npm run build && hexo s",
-    "preview": "npm run build && wrangler dev"
+    "preview": "npm run build && hexo server"
   },
   "hexo": {
     "version": "7.3.0"

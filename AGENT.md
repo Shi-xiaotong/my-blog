@@ -16,7 +16,8 @@
 | 博客站点 | **Hexo → Cloudflare Pages** | 免费 | ✅ `www` / 根域 |
 | 反伪造 | **DMARC** `p=reject` | 免费 | ✅ |
 | 图片 | **Cloudflare R2**（`img.233002.xyz`） | 免费额度 | ✅ |
-| 其他子域服务 | **Cloudflare Workers / Pages**（ai/admin/hls/cwd-api/ffzy/location） | 免费 | ✅ |
+| 其他子域服务 | **Cloudflare Workers / Pages**（ai/admin/cwd-api/location） | 免费 | ✅ |
+| 历史外置服务 | hls / ffzy 代理 | 免费 | ⚠️ 与本站已无关，保留 DNS 仅作记录 |
 
 > ⚠️ 历史坑：Cloudflare「从 Worker 发信（send_email 绑定）」**仅 Workers Paid 可用**，免费版不可用——曾尝试后已回滚为 Resend。
 
@@ -79,6 +80,8 @@
 | `ffzy` | Worker | `ffzy-proxy` | 代理（已代理） |
 | `location` | Worker | `ip-api` | IP/位置 API（已代理） |
 
+> `hls` / `ffzy` 两条记录属于早期影视播放方案的历史遗留，现博客已彻底移除影视功能，本站代码不再使用它们；记录本身保留在 Cloudflare 控制台，未做 DNS 删除。
+
 ### 3.3 站点验证
 | 名称 | 类型 | 值 | 用途 |
 |---|---|---|---|
@@ -102,11 +105,12 @@
 
 | 内容 | 路径 |
 |---|---|
-| Worker 逻辑 | `workers/src/index.js` |
+| Worker 逻辑 | `workers/src/index.js`（仅认证/资料/OAuth） |
 | Worker 配置 | `workers/wrangler.toml` |
-| 前端认证 UI / 请求 | `source/js/site-auth.js`（API 地址 = `window.SITE_CFG.AUTH_API \|\| 'https://auth.233002.xyz'`） |
-| 博客（Hexo） | 根 `_config.yml` 等 |
-| 未部署死文件 | `workers/src/auth-worker.js`（SendGrid 版，从未部署，可删可留） |
+| D1 Schema | `workers/schema.sql` |
+| 前端认证 UI / 请求 | `source/js/site-auth.js`、`source/js/user-center.js` |
+| 静态安全响应头 | 由 `_scripts/post-build.js` 生成 `public/_headers` |
+| 博客（Hexo） | 根 `_config.yml`、`_config.butterfly.yml` |
 
 ---
 
@@ -114,10 +118,11 @@
 
 - ✅ **发信已通**：Resend key 已设、域名已 verified（3 条记录均 verified），测试信已成功发出（返回 `messageId`）。若收件箱没有，先查**垃圾箱**或 Resend 后台 Logs（状态 delivered/bounced）。
 - 🔐 **Resend key 轮换**：key 曾在聊天里贴出暴露，建议去 Resend 后台删旧建新 → `wrangler secret put RESEND_API_KEY` 覆盖；并清本机可能记录的命令历史。
-- 📦 **前端修复待上线**：`69cc9b0`（发码时校验 HTTP 状态，杜绝“假已发送”）已提交，但线上站点需**重新构建部署博客（Hexo→Pages）**才生效。不紧急——旧前端也会显示 `{error}` 报错。
+- ✅ **已移除影视播放与 CWD 评论**：`source/anime/`（播放/追番/历史页）、`tools/update-anime-source.py`、CWD 前端/主题文件及 Worker 中的代理/历史/弹幕接口均已删除；Butterfly 评论已设为 `use: []`。站点统计仍读取 `cwd-api`，与评论无关。**动漫文章（`source/_posts/anime/` 5 篇）与「动漫」分类保留**，与影视播放功能无关。
+- ✅ **已修复的问题**（本地改动，待部署）：验证码过期时间格式、OAuth state 校验、锁定计数过期清零、重置密码路径漏检锁定、随机验证码改用 CSPRNG、D1 schema 漂移、CORS 分层、静态站安全响应头。
 - 🧪 **自测绕过邮件**：临时 `wrangler secret put DEV_MODE`（值 `true`）后接口回显 `dev_code`。
-- 🗑️ **可清理**：`workers/src/auth-worker.js`（SendGrid 死文件）。
-- 📤 **未推送提交**：Worker 修复 `6967062`（`main` 领先 1）。推送按约定走 SSH，结束还原 HTTPS。
+- 📤 **部署**：博客静态站 **push 到 GitHub 后由 Cloudflare Pages 自动构建，无需手动构建/上传**。根目录 `npm run deploy` 只做本地构建，日常上线用不到。
+- ⚙️ **Worker/D1 是独立服务**（本次认证修复若需在生产生效，按需单独处理，与 Pages 构建无关）：旧生产 D1 执行一次 `wrangler d1 execute my-blog-auth --file=workers/schema.sql`（均为增量、不删数据），再 `cd workers && npx wrangler deploy`。
 
 ---
 
