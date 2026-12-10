@@ -199,8 +199,8 @@ type: about
   display: flex; align-items: center; justify-content: center; font-size: 1.25em;
 }
 .about-contact-card:hover .about-contact-icon { background: var(--card-bg); }
-.about-contact-name { font-weight: 600; color: var(--text-strong); font-size: var(--text-base); }
-.about-contact-sub { font-size: var(--text-xs); color: var(--text-secondary); margin-top: 2px; word-break: break-all; }
+.about-contact-name { display: block; font-weight: 600; color: var(--text-strong); font-size: var(--text-base); line-height: 1.35; }
+.about-contact-sub { display: block; font-size: var(--text-xs); color: var(--text-secondary); margin-top: 3px; word-break: break-word; }
 
 /* ── 页脚 ── */
 .about-foot { text-align: center; color: var(--text-tertiary); font-size: var(--text-sm); line-height: 1.9; padding: 12px 0 24px; }
@@ -302,7 +302,7 @@ type: about
       <cite>—— 每一个在凌晨 debug 的程序员</cite>
     </div>
     <details class="about-details">
-      <summary>🌌 中二病发作时的自我介绍（点击展开）</summary>
+      <summary><i class="fas fa-moon" style="margin-right:7px;"></i>中二病发作时的自我介绍（点击展开）</summary>
       <p>吾乃降临于无尽虚空中的观测者，曾亲手封印过三个崩坏的宇宙。右手缠绕着连神都畏惧的“黑炎龙”，为了守护这个世界的平衡，我自愿将力量封印在左眼。如果你在深夜看到我的 ID 亮起，请记住 —— 那不是在线，而是次元裂缝的共鸣。</p>
     </details>
   </section>
