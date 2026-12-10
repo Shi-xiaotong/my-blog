@@ -159,8 +159,20 @@ body {
   align-items: center;
   gap: 10px;
   margin-bottom: 14px;
-  padding-bottom: 10px;
-  border-bottom: 2px solid var(--border);
+  padding-left: 12px;
+  position: relative;
+}
+/* 用短竖条替代整行横线，减少线条感 */
+.category-header::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 1.1em;
+  border-radius: 2px;
+  background: var(--primary);
 }
 .category-header h2 {
   font-size: var(--text-lg);
@@ -203,11 +215,14 @@ body {
   gap: 6px;
   padding: 8px 10px;
   border-radius: var(--radius-lg);
-  background: var(--card-bg);
-  border: 1px solid var(--border);
+  background: var(--bg);
+  border: 1px solid transparent;
   text-decoration: none;
   color: var(--text);
-  transition: all var(--duration-normal) var(--ease-out);
+  transition: background var(--duration-normal) var(--ease-out),
+              border-color var(--duration-normal) var(--ease-out),
+              box-shadow var(--duration-normal) var(--ease-out),
+              transform var(--duration-normal) var(--ease-out);
   cursor: pointer;
   min-height: 38px;
   position: relative;
@@ -222,8 +237,9 @@ body {
   transition: opacity var(--duration-normal) var(--ease-out);
 }
 .link-card:hover {
+  background: var(--primary-light);
   border-color: var(--primary);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-sm);
   transform: translateY(-2px);
 }
 .link-card:hover::before {
@@ -264,6 +280,9 @@ body {
 /* ── Pinned Section ── */
 .pinned-section .link-card {
   background: var(--primary-light);
+  border-color: transparent;
+}
+.pinned-section .link-card:hover {
   border-color: var(--primary);
 }
 .pinned-section .link-card::before {
