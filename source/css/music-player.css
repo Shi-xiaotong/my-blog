@@ -50,7 +50,7 @@
   height: 12px;
   border-radius: 50%;
   background: linear-gradient(135deg, var(--accent), #E0987C);
-  box-shadow: 0 0 8px rgba(224, 169, 143, 0.45);
+  box-shadow: 0 0 8px rgba(var(--primary-rgb), 0.45);
 }
 
 /* 唱针 */
@@ -102,7 +102,7 @@
 
 .music-player.playing .disc-container {
   animation: discRotate 4s linear infinite;
-  box-shadow: 0 4px 18px rgba(224, 169, 143, 0.28);
+  box-shadow: 0 4px 18px rgba(var(--primary-rgb), 0.28);
 }
 
 /* 音符容器 */
@@ -127,7 +127,7 @@
   transform: translateX(-50%);
   animation: noteFloat 2s ease-out infinite;
   color: var(--accent);
-  text-shadow: 0 0 5px rgba(224, 169, 143, 0.45);
+  text-shadow: 0 0 5px rgba(var(--primary-rgb), 0.45);
 }
 
 .music-note:nth-child(1) {

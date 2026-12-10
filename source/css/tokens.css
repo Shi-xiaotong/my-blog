@@ -47,6 +47,8 @@
 
   /* ── 底色与文字（冷白蓝灰） ── */
   --bg: #F7F9FC;
+  /* 底色 RGB 分量：导航等半透明底用 rgba(var(--bg-rgb), x)，换色自动跟随 */
+  --bg-rgb: 247, 249, 252;
   --card-bg: #FFFFFF;
   --card-bg-hover: #FFFFFF;
   --text: #2C3A47;
@@ -122,6 +124,7 @@ html[data-theme="dark"] {
   --accent-light: rgba(142, 197, 238, 0.15);
 
   --bg: #131A22;
+  --bg-rgb: 19, 26, 34;
   --card-bg: #1C2530;
   --card-bg-hover: #24303E;
   --text: #E4ECF4;
