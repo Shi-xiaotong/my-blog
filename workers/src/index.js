@@ -183,6 +183,7 @@ async function migrateDatabase(env) {
     }
   };
   for (const [column, definition] of [
+    ['id', 'TEXT'],
     ['password_hash', 'TEXT'], ['display_name', 'TEXT'], ['avatar_url', 'TEXT'],
     ['website', 'TEXT'], ['created_at', 'TEXT'], ['updated_at', 'TEXT'],
     ['auth_type', 'TEXT'], ['auth_id', 'TEXT'],
