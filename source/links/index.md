@@ -33,17 +33,6 @@ layout: links-page
       </div>
     </div>
     <div class="friend-link-item">
-      <div class="friend-link-avatar" data-name="夏雨">
-        <img src="https://xiayuze.fun/favicon.ico" alt="夏雨阁" onerror="this.parentElement.classList.add('no-icon');this.remove();">
-      </div>
-      <div class="friend-link-info">
-        <a href="https://xiayuze.fun/" target="_blank" rel="noopener noreferrer">
-          <span class="friend-link-name">夏雨阁</span>
-        </a>
-        <span class="friend-link-desc">https://xiayuze.fun/</span>
-      </div>
-    </div>
-    <div class="friend-link-item">
       <div class="friend-link-avatar" data-name="wuliu">
         <img src="https://mrwuliu.top/images/avatars/avatar-1775126249630.png" alt="mrwuliu" onerror="this.parentElement.classList.add('no-icon');this.remove();">
       </div>

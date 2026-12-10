@@ -5,450 +5,336 @@ type: about
 ---
 
 <style>
-/* ========== 角色卡（统一样式：焦糖奶油主题 token） ========== */
-.char-card {
-  position: relative;
-  background: none;
-  border: none;
-  border-radius: 0;
-  padding: 0;
-  margin: 0 0 34px;
-  overflow: visible;
-  box-shadow: none;
-}
-.char-card::before {
-  display: none;
-}
-.char-card-inner {
-  position: relative;
-  z-index: 1;
-}
-.rarity {
-  display: inline-block;
-  background: linear-gradient(90deg, var(--accent), var(--warning), var(--accent));
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: shimmer 2s linear infinite;
-  font-weight: 900;
-  font-size: 1.1em;
-  letter-spacing: 2px;
-}
-@keyframes shimmer {
-  to { background-position: 200% center; }
-}
-.char-name {
-  font-size: 2em;
-  font-weight: 900;
-  margin: 10px 0 5px;
-  color: var(--text-strong);
-}
-.char-subtitle {
-  color: var(--text-secondary);
-  font-size: 0.95em;
-  margin-bottom: 20px;
-}
-
-/* ========== 属性面板 ========== */
-.stat-bar {
-  margin: 8px 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.stat-label {
-  min-width: 80px;
+.about-v2 {
+  --ac: var(--primary);
+  --ac-soft: var(--primary-light);
+  max-width: 900px;
+  margin: 0 auto;
+  font-family: var(--font-sans);
   color: var(--text);
-  font-size: 0.9em;
 }
-.stat-label i {
-  margin-right: 6px;
-  width: 16px;
-  text-align: center;
-  color: var(--primary);
-}
-.stat-track {
-  flex: 1;
-  height: 8px;
-  background: rgba(var(--primary-rgb), 0.12);
-  border-radius: 4px;
-  overflow: hidden;
-}
-.stat-fill {
-  height: 100%;
-  border-radius: 4px;
-  animation: fillBar 1.5s ease-out forwards;
-  transform-origin: left;
-}
-.stat-fill.coding { width: 95%; background: linear-gradient(90deg, var(--primary), var(--accent)); }
-.stat-fill.sleep { width: 30%; background: linear-gradient(90deg, var(--secondary), var(--accent)); }
-.stat-fill.caffeine { width: 99%; background: linear-gradient(90deg, var(--warning), var(--error)); }
-.stat-fill.luck { width: 60%; background: linear-gradient(90deg, var(--success), var(--accent)); }
-.stat-fill.social { width: 25%; background: linear-gradient(90deg, var(--text-tertiary), var(--border-hover)); }
-.stat-fill.debugging { width: 88%; background: linear-gradient(90deg, var(--primary-dark), var(--secondary)); }
-@keyframes fillBar {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
+.about-v2 *, .about-v2 *::before, .about-v2 *::after { box-sizing: border-box; }
 
-/* ========== 技能树 ========== */
-.skill-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  gap: 12px;
-  margin: 15px 0;
-}
-.skill-item {
-  background: rgba(var(--primary-rgb), 0.08);
-  border: 1px solid rgba(var(--primary-rgb), 0.25);
-  border-radius: var(--radius-sm);
-  padding: 12px 8px;
-  text-align: center;
-  transition: all 0.3s;
-  cursor: default;
-}
-.skill-item:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-md);
-  border-color: var(--primary);
-}
-.skill-icon {
-  font-size: 1.8em;
-  display: block;
-  margin-bottom: 4px;
-  color: var(--primary);
-}
-.skill-name { font-size: 0.85em; color: var(--text); }
-.skill-lv { font-size: 0.7em; color: var(--primary); margin-top: 2px; }
-
-/* ========== 成就系统 ========== */
-.achievement-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 15px 0;
-}
-.achievement {
-  background: rgba(var(--primary-rgb), 0.10);
-  border: 1px solid rgba(var(--primary-rgb), 0.25);
-  border-radius: var(--radius-full);
-  padding: 6px 14px;
-  font-size: 0.85em;
-  color: var(--warning);
-  transition: all 0.3s;
-}
-.achievement:hover {
-  background: rgba(var(--primary-rgb), 0.18);
-  transform: scale(1.05);
-}
-.achievement i {
-  margin-right: 4px;
-}
-
-/* ========== 粒子 ========== */
-.particles {
-  position: fixed;
-  top: 0; left: 0;
-  width: 100%; height: 100%;
-  pointer-events: none;
-  z-index: 0;
-  overflow: hidden;
-}
-.particle {
-  position: absolute;
-  width: 4px; height: 4px;
-  background: var(--primary);
-  border-radius: 50%;
-  opacity: 0;
-  animation: float linear infinite;
-}
-.particle:nth-child(1) { left: 10%; animation-duration: 8s; animation-delay: 0s; }
-.particle:nth-child(2) { left: 25%; animation-duration: 12s; animation-delay: 1s; }
-.particle:nth-child(3) { left: 40%; animation-duration: 10s; animation-delay: 2s; }
-.particle:nth-child(4) { left: 55%; animation-duration: 9s; animation-delay: 0.5s; }
-.particle:nth-child(5) { left: 70%; animation-duration: 11s; animation-delay: 3s; }
-.particle:nth-child(6) { left: 85%; animation-duration: 7s; animation-delay: 1.5s; }
-.particle:nth-child(7) { left: 15%; animation-duration: 13s; animation-delay: 4s; }
-.particle:nth-child(8) { left: 60%; animation-duration: 9.5s; animation-delay: 2.5s; }
-@keyframes float {
-  0% { transform: translateY(100vh) scale(0); opacity: 0; }
-  10% { opacity: 0.6; }
-  90% { opacity: 0.6; }
-  100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
-}
-
-/* ========== 语录 ========== */
-.quote-box {
-  position: relative;
-  background: rgba(var(--primary-rgb), 0.06);
-  border-left: 4px solid var(--primary);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  padding: 16px 20px;
-  margin: 15px 0;
-  font-style: italic;
-  color: var(--text-secondary);
-}
-.quote-box::before {
-  content: '「';
-  position: absolute;
-  top: -5px; left: 10px;
-  font-size: 2.5em;
-  color: rgba(var(--primary-rgb), 0.2);
-}
-.quote-box::after {
-  content: '」';
-  position: absolute;
-  bottom: -20px; right: 10px;
-  font-size: 2.5em;
-  color: rgba(var(--primary-rgb), 0.2);
-}
-
-/* ========== 联系方式 ========== */
-.contact-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
-  margin: 15px 0;
-}
-.contact-card {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+/* 通用卡片 */
+.gl-card {
   background: var(--card-bg);
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 14px 16px;
-  transition: all 0.3s;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--duration-normal) var(--ease-out), transform var(--duration-normal) var(--ease-out), border-color var(--duration-normal) var(--ease-out);
+}
+.gl-card:hover { box-shadow: var(--shadow-md); }
+
+/* 区块标题 */
+.gl-sec-title {
+  display: flex; align-items: center; gap: 10px;
+  font-size: var(--text-xl); font-weight: 700;
+  color: var(--text-strong);
+  margin: 0 0 18px;
+}
+.gl-sec-title::before {
+  content: ''; width: 4px; height: 1.05em; border-radius: 3px;
+  background: var(--ac);
+}
+
+/* ── 名片 Hero ── */
+.about-hero {
+  padding: 30px 32px;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.about-hero::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+}
+.about-hero-top { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+.about-avatar {
+  width: 92px; height: 92px; border-radius: 50%; flex-shrink: 0;
+  padding: 4px; border: 2px solid var(--ac);
+  background: var(--ac-soft);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.about-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+.about-avatar .avatar-fallback {
+  font-size: 34px; font-weight: 700; color: var(--ac);
+  width: 100%; height: 100%; border-radius: 50%;
+  display: none; align-items: center; justify-content: center;
+}
+.about-avatar.no-img img { display: none; }
+.about-avatar.no-img .avatar-fallback { display: flex; }
+.about-hero-info { flex: 1; min-width: 220px; }
+.about-eyebrow {
+  font-size: var(--text-xs); letter-spacing: .22em; font-weight: 600;
+  color: var(--text-tertiary); margin-bottom: 6px;
+}
+.about-name {
+  font-size: var(--text-3xl); font-weight: 800; line-height: 1.15;
+  color: var(--text-strong); margin: 0;
+}
+.about-name-en {
+  font-size: var(--text-sm); letter-spacing: .3em; font-weight: 600;
+  color: var(--ac); margin-top: 5px; padding-left: .3em;
+}
+.about-tagline {
+  font-size: var(--text-base); color: var(--text-secondary);
+  line-height: 1.7; margin: 12px 0 0;
+}
+.about-socials {
+  display: flex; flex-wrap: wrap; gap: 10px;
+  margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border);
+}
+.about-social {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 15px; border-radius: var(--radius-full);
+  background: var(--bg); border: 1px solid var(--border);
+  color: var(--text-secondary); font-size: var(--text-sm); font-weight: 500;
   text-decoration: none !important;
-  color: var(--text);
+  transition: all var(--duration-fast) var(--ease-out);
 }
-.contact-card:hover {
-  border-color: var(--primary);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
+.about-social i { color: var(--ac); font-size: 1em; }
+.about-social:hover {
+  background: var(--ac); border-color: var(--ac); color: #fff;
+  transform: translateY(-2px); text-decoration: none !important;
 }
-.contact-icon {
-  font-size: 1.5em;
-  color: var(--primary);
-  width: 36px;
-  text-align: center;
-}
-.contact-info { font-size: 0.9em; }
-.contact-info small { display: block; color: var(--text-secondary); font-size: 0.85em; }
+.about-social:hover i { color: #fff; }
 
-/* ========== 分割线 ========== */
-.divider {
-  text-align: center;
-  margin: 30px 0;
-  color: var(--primary);
-  font-size: 1.2em;
-  letter-spacing: 8px;
-  opacity: 0.5;
+/* ── 数据卡片 ── */
+.about-stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px; margin-bottom: 16px;
 }
+.about-stat {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: var(--radius-md); padding: 18px 16px; text-align: center;
+  transition: transform var(--duration-normal) var(--ease-out), box-shadow var(--duration-normal) var(--ease-out);
+}
+.about-stat:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.about-stat-val {
+  font-size: var(--text-3xl); font-weight: 800; line-height: 1;
+  color: var(--ac); font-family: var(--font-mono);
+}
+.about-stat-val small { font-size: var(--text-sm); font-weight: 600; margin-left: 2px; }
+.about-stat-label { font-size: var(--text-sm); color: var(--text-secondary); margin-top: 8px; }
 
-/* ========== 列表图标 ========== */
-.icon-list {
-  list-style: none;
-  padding: 0;
-}
-.icon-list li {
-  padding: 8px 0;
-  color: var(--text);
-  font-size: 1.05em;
-}
-.icon-list li i {
-  margin-right: 8px;
-  color: var(--primary);
-  width: 20px;
-  text-align: center;
-}
+/* ── 双栏 ── */
+.about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.about-panel { padding: 24px 26px; }
 
-/* ========== 响应式 ========== */
-@media (max-width: 600px) {
-  .char-name { font-size: 1.5em; }
-  .skill-grid { grid-template-columns: repeat(3, 1fr); }
-  .contact-grid { grid-template-columns: 1fr; }
+/* 我在做什么 */
+.about-do-list { display: flex; flex-direction: column; gap: 4px; }
+.about-do {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 12px 10px; border-radius: var(--radius-sm);
+  transition: background var(--duration-fast) var(--ease-out);
+}
+.about-do:hover { background: var(--ac-soft); }
+.about-do-icon {
+  width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+  background: var(--ac-soft); color: var(--ac);
+  display: flex; align-items: center; justify-content: center; font-size: 1.15em;
+}
+.about-do-title { font-weight: 600; color: var(--text-strong); font-size: var(--text-base); }
+.about-do-desc { font-size: var(--text-sm); color: var(--text-secondary); margin-top: 3px; line-height: 1.5; }
+
+/* 技术栈 */
+.about-stack-group { margin-bottom: 16px; }
+.about-stack-group:last-child { margin-bottom: 0; }
+.about-stack-label {
+  font-size: var(--text-xs); font-weight: 600; letter-spacing: .08em;
+  color: var(--text-tertiary); margin-bottom: 9px;
+}
+.about-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.about-tag {
+  font-size: var(--text-sm); font-weight: 500;
+  padding: 6px 13px; border-radius: var(--radius-full);
+  background: var(--ac-soft); color: var(--ac);
+  border: 1px solid transparent;
+  transition: all var(--duration-fast) var(--ease-out);
+}
+.about-tag:hover { border-color: var(--ac); transform: translateY(-2px); }
+
+/* ── 简介正文 ── */
+.about-prose { padding: 26px 30px; margin-bottom: 16px; }
+.about-prose p { color: var(--text-secondary); line-height: 1.9; margin: 0 0 14px; }
+.about-prose p:last-child { margin-bottom: 0; }
+.about-prose strong { color: var(--text-strong); }
+.about-prose code {
+  background: var(--ac-soft); color: var(--ac);
+  padding: 2px 7px; border-radius: 6px; font-family: var(--font-mono); font-size: .9em;
+}
+.about-quote {
+  margin: 18px 0 0; padding: 14px 18px;
+  background: var(--ac-soft); border-left: 3px solid var(--ac);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  color: var(--text-secondary); font-style: italic; line-height: 1.7;
+}
+.about-quote cite { display: block; font-style: normal; font-size: var(--text-sm); color: var(--text-tertiary); margin-top: 6px; }
+.about-details {
+  margin-top: 16px; padding: 12px 16px;
+  background: var(--bg); border: 1px dashed var(--border-hover);
+  border-radius: var(--radius-sm); font-size: var(--text-sm);
+}
+.about-details summary { cursor: pointer; color: var(--ac); font-weight: 600; list-style: none; }
+.about-details summary::-webkit-details-marker { display: none; }
+.about-details[open] summary { margin-bottom: 10px; }
+.about-details p { margin: 0; color: var(--text-secondary); line-height: 1.8; font-size: var(--text-sm); }
+
+/* ── 联系 ── */
+.about-contact { padding: 24px 26px; margin-bottom: 16px; }
+.about-contact-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.about-contact-card {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px; border-radius: var(--radius-md);
+  background: var(--bg); border: 1px solid var(--border);
+  text-decoration: none !important; color: var(--text);
+  transition: all var(--duration-fast) var(--ease-out);
+}
+.about-contact-card:hover {
+  border-color: var(--ac); background: var(--ac-soft);
+  transform: translateY(-2px); text-decoration: none !important;
+}
+.about-contact-icon {
+  width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
+  background: var(--ac-soft); color: var(--ac);
+  display: flex; align-items: center; justify-content: center; font-size: 1.25em;
+}
+.about-contact-card:hover .about-contact-icon { background: var(--card-bg); }
+.about-contact-name { font-weight: 600; color: var(--text-strong); font-size: var(--text-base); }
+.about-contact-sub { font-size: var(--text-xs); color: var(--text-secondary); margin-top: 2px; word-break: break-all; }
+
+/* ── 页脚 ── */
+.about-foot { text-align: center; color: var(--text-tertiary); font-size: var(--text-sm); line-height: 1.9; padding: 12px 0 24px; }
+.about-foot a { color: var(--ac); text-decoration: none; }
+.about-foot a:hover { text-decoration: underline; }
+
+/* ── 响应式 ── */
+@media (max-width: 720px) {
+  .about-hero { padding: 24px 20px; }
+  .about-avatar { width: 76px; height: 76px; }
+  .about-name { font-size: var(--text-2xl); }
+  .about-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .about-grid { grid-template-columns: 1fr; }
+  .about-panel, .about-prose, .about-contact { padding: 20px; }
+  .about-contact-grid { grid-template-columns: 1fr; }
 }
 </style>
 
-<!-- 粒子背景 -->
-<div class="particles">
-  <div class="particle"></div>
-  <div class="particle"></div>
-  <div class="particle"></div>
-  <div class="particle"></div>
-  <div class="particle"></div>
-  <div class="particle"></div>
-  <div class="particle"></div>
-  <div class="particle"></div>
-</div>
+<div class="about-v2">
 
-<!-- 角色卡 -->
-<div class="char-card">
-  <div class="char-card-inner">
-    <div class="rarity">✦ S S R ✦</div>
-    <div class="char-name">水星引力</div>
-    <div class="char-subtitle">「 在 bug 的海洋中寻找 bug 之外的东西 」</div>
-    <p style="color: var(--text-secondary); line-height: 1.8;">
-      一个被代码选中的普通少年（自封的）。白天假装在写代码，实际上在写 bug；
-      晚上假装在 debug，实际上在和 <code>console.log</code> 谈心。
-      <br><br>
-      技能树严重偏科：前端勉强能看，后端勉强能跑，运维勉强没崩。
-      唯一点满的技能是「在凌晨三点找到最后一个分号」。
-      <br><br>
-      人生信条：<span style="color: var(--primary);">「只要我 commit 够快，bug 就追不上我。」</span>
+  <!-- 名片 -->
+  <section class="about-hero gl-card">
+    <div class="about-hero-top">
+      <div class="about-avatar" id="aboutAvatar">
+        <img src="https://img.233002.xyz/assets/avatar.webp" alt="水星引力" onerror="document.getElementById('aboutAvatar').classList.add('no-img');">
+        <span class="avatar-fallback">星</span>
+      </div>
+      <div class="about-hero-info">
+        <div class="about-eyebrow">ABOUT · 关于我</div>
+        <h1 class="about-name">水星引力</h1>
+        <div class="about-name-en">MERCURY GRAVITY</div>
+        <p class="about-tagline">独立开发者 · 全栈折腾爱好者 · 在 bug 的海洋里寻找 bug 之外的东西。</p>
+      </div>
+    </div>
+    <div class="about-socials">
+      <a href="https://github.com/Shi-xiaotong" class="about-social" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i> GitHub</a>
+      <a href="mailto:505350617@qq.com" class="about-social"><i class="fas fa-envelope"></i> Email</a>
+      <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=505350617" class="about-social" target="_blank" rel="noopener noreferrer"><i class="fab fa-qq"></i> QQ</a>
+      <a href="/links/" class="about-social"><i class="fas fa-link"></i> 友链</a>
+    </div>
+  </section>
+
+  <!-- 数据 -->
+  <section class="about-stats">
+    <div class="about-stat"><div class="about-stat-val">38</div><div class="about-stat-label">已写文章</div></div>
+    <div class="about-stat"><div class="about-stat-val">∞</div><div class="about-stat-label">咖啡消耗</div></div>
+    <div class="about-stat"><div class="about-stat-val">99<small>Lv.</small></div><div class="about-stat-label">摸鱼等级</div></div>
+    <div class="about-stat"><div class="about-stat-val">0<small>已修复</small></div><div class="about-stat-label">线上 Bug</div></div>
+  </section>
+
+  <!-- 我在做什么 + 技术栈 -->
+  <section class="about-grid">
+    <div class="about-panel gl-card">
+      <h2 class="gl-sec-title">我在做什么</h2>
+      <div class="about-do-list">
+        <div class="about-do">
+          <span class="about-do-icon"><i class="fas fa-code"></i></span>
+          <div><div class="about-do-title">写代码</div><div class="about-do-desc">白天假装在写代码，实际上在写 bug；晚上假装在 debug。</div></div>
+        </div>
+        <div class="about-do">
+          <span class="about-do-icon"><i class="fas fa-cloud"></i></span>
+          <div><div class="about-do-title">折腾运维</div><div class="about-do-desc">Serverless、Cloudflare、半夜三点部署服务是常态。</div></div>
+        </div>
+        <div class="about-do">
+          <span class="about-do-icon"><i class="fas fa-pen-nib"></i></span>
+          <div><div class="about-do-title">写博客</div><div class="about-do-desc">踩过的坑和学到的东西，在忘掉之前赶紧记下来。</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="about-panel gl-card">
+      <h2 class="gl-sec-title">技术栈</h2>
+      <div class="about-stack-group">
+        <div class="about-stack-label">语言</div>
+        <div class="about-tags">
+          <span class="about-tag">Python</span><span class="about-tag">JavaScript</span><span class="about-tag">Rust</span><span class="about-tag">SQL</span>
+        </div>
+      </div>
+      <div class="about-stack-group">
+        <div class="about-stack-label">前端</div>
+        <div class="about-tags">
+          <span class="about-tag">Hexo</span><span class="about-tag">Vue</span><span class="about-tag">CSS</span>
+        </div>
+      </div>
+      <div class="about-stack-group">
+        <div class="about-stack-label">运维 · 云 · 其他</div>
+        <div class="about-tags">
+          <span class="about-tag">Linux</span><span class="about-tag">Cloudflare</span><span class="about-tag">Docker</span><span class="about-tag">AI</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 简介正文 -->
+  <section class="about-prose gl-card">
+    <h2 class="gl-sec-title">关于我</h2>
+    <p>嗨，我是 <strong>水星引力</strong>。一个被代码选中的普通少年（自封的）。技能树严重偏科：前端勉强能看，后端勉强能跑，运维勉强没崩 —— 唯一点满的技能，是「在凌晨三点找到最后一个分号」。</p>
+    <p>人生信条：<code>只要我 commit 够快，bug 就追不上我。</code> 当然，更多时候现实是下面这样。</p>
+    <div class="about-quote">
+      “Code is cheap, show me the bug.”
+      <cite>—— 每一个在凌晨 debug 的程序员</cite>
+    </div>
+    <details class="about-details">
+      <summary>🌌 中二病发作时的自我介绍（点击展开）</summary>
+      <p>吾乃降临于无尽虚空中的观测者，曾亲手封印过三个崩坏的宇宙。右手缠绕着连神都畏惧的“黑炎龙”，为了守护这个世界的平衡，我自愿将力量封印在左眼。如果你在深夜看到我的 ID 亮起，请记住 —— 那不是在线，而是次元裂缝的共鸣。</p>
+    </details>
+  </section>
+
+  <!-- 关于博客 + 联系方式 -->
+  <section class="about-contact gl-card">
+    <h2 class="gl-sec-title">关于这个博客 &amp; 联系方式</h2>
+    <p style="color:var(--text-secondary);line-height:1.8;margin:0 0 16px;">
+      这里是水星引力的秘密基地（本质是一个 Hexo 博客），记录我踩过的坑、学到的东西，以及凌晨三点的瞎折腾。想聊天、想帮我 debug，或者想交换友链，都可以找到我：
     </p>
+    <div class="about-contact-grid">
+      <a href="https://github.com/Shi-xiaotong" class="about-contact-card" target="_blank" rel="noopener noreferrer">
+        <span class="about-contact-icon"><i class="fab fa-github"></i></span>
+        <span><span class="about-contact-name">GitHub</span><span class="about-contact-sub">看我写的烂代码</span></span>
+      </a>
+      <a href="mailto:505350617@qq.com" class="about-contact-card">
+        <span class="about-contact-icon"><i class="fas fa-envelope"></i></span>
+        <span><span class="about-contact-name">Email</span><span class="about-contact-sub">505350617@qq.com</span></span>
+      </a>
+      <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=505350617" class="about-contact-card" target="_blank" rel="noopener noreferrer">
+        <span class="about-contact-icon"><i class="fab fa-qq"></i></span>
+        <span><span class="about-contact-name">QQ</span><span class="about-contact-sub">最原始的联系方式</span></span>
+      </a>
+    </div>
+  </section>
+
+  <div class="about-foot">
+    本站基于 <a href="https://hexo.io/" target="_blank" rel="noopener noreferrer">Hexo</a> + Butterfly 搭建，看板娘来自 <a href="https://github.com/stevenjoezhang/live2d-widget" target="_blank" rel="noopener noreferrer">Live2D Widget</a>（模型版权归 bilibili 所有，如有侵权请联系删除）。<br>
+    背景音乐来自 <a href="https://v.douyin.com/dASj3_YY95A/" target="_blank" rel="noopener noreferrer">Bogo Cat 猫猫乐队</a> 的翻唱。感谢这些优秀的开源项目与作者。
   </div>
+
 </div>
-
-<!-- 属性面板 -->
-<div class="char-card">
-  <div class="char-card-inner">
-    <h3 style="margin-top: 0;"><i class="fas fa-chart-bar"></i> 属性面板</h3>
-    <div class="stat-bar">
-      <span class="stat-label"><i class="fas fa-code"></i>编程力</span>
-      <div class="stat-track"><div class="stat-fill coding"></div></div>
-      <span style="color: var(--primary); font-size: 0.85em;">95</span>
-    </div>
-    <div class="stat-bar">
-      <span class="stat-label"><i class="fas fa-bed"></i>睡眠力</span>
-      <div class="stat-track"><div class="stat-fill sleep"></div></div>
-      <span style="color: var(--text-secondary); font-size: 0.85em;">30</span>
-    </div>
-    <div class="stat-bar">
-      <span class="stat-label"><i class="fas fa-mug-hot"></i>咖啡因</span>
-      <div class="stat-track"><div class="stat-fill caffeine"></div></div>
-      <span style="color: var(--warning); font-size: 0.85em;">99</span>
-    </div>
-    <div class="stat-bar">
-      <span class="stat-label"><i class="fas fa-dice"></i>运气</span>
-      <div class="stat-track"><div class="stat-fill luck"></div></div>
-      <span style="color: var(--success); font-size: 0.85em;">60</span>
-    </div>
-    <div class="stat-bar">
-      <span class="stat-label"><i class="fas fa-users"></i>社交力</span>
-      <div class="stat-track"><div class="stat-fill social"></div></div>
-      <span style="color: var(--text-tertiary); font-size: 0.85em;">25</span>
-    </div>
-    <div class="stat-bar">
-      <span class="stat-label"><i class="fas fa-bug"></i>Debug力</span>
-      <div class="stat-track"><div class="stat-fill debugging"></div></div>
-      <span style="color: var(--primary); font-size: 0.85em;">88</span>
-    </div>
-    <p style="color: var(--text-tertiary); font-size: 0.8em; margin-bottom: 0;">
-      * 社交力低是 bug，不是 feature。已反馈给策划，预计下版本修复（大概）。
-    </p>
-  </div>
-</div>
-
-<!-- 技能树 -->
-<div class="char-card">
-  <div class="char-card-inner">
-    <h3 style="margin-top: 0;"><i class="fas fa-wand-magic-sparkles"></i> 技能树</h3>
-    <div class="skill-grid">
-      <div class="skill-item"><i class="fab fa-python skill-icon"></i><span class="skill-name">Python</span><span class="skill-lv">Lv.85</span></div>
-      <div class="skill-item"><i class="fab fa-rust skill-icon"></i><span class="skill-name">Rust</span><span class="skill-lv">Lv.42</span></div>
-      <div class="skill-item"><i class="fas fa-globe skill-icon"></i><span class="skill-name">前端</span><span class="skill-lv">Lv.78</span></div>
-      <div class="skill-item"><i class="fas fa-server skill-icon"></i><span class="skill-name">后端</span><span class="skill-lv">Lv.72</span></div>
-      <div class="skill-item"><i class="fab fa-linux skill-icon"></i><span class="skill-name">Linux</span><span class="skill-lv">Lv.80</span></div>
-      <div class="skill-item"><i class="fas fa-cloud skill-icon"></i><span class="skill-name">Cloud</span><span class="skill-lv">Lv.68</span></div>
-      <div class="skill-item"><i class="fas fa-robot skill-icon"></i><span class="skill-name">AI</span><span class="skill-lv">Lv.55</span></div>
-      <div class="skill-item"><i class="fas fa-couch skill-icon"></i><span class="skill-name">摸鱼</span><span class="skill-lv">Lv.99</span></div>
-    </div>
-    <div class="quote-box">
-      摸鱼 Lv.99 是因为我把所有时间都花在了调这该死的技能条动画上。
-    </div>
-  </div>
-</div>
-
-<!-- 成就 -->
-<div class="char-card">
-  <div class="char-card-inner">
-    <h3 style="margin-top: 0;"><i class="fas fa-trophy"></i> 已解锁成就</h3>
-    <div class="achievement-list">
-      <span class="achievement"><i class="fas fa-medal"></i> 连续写代码超过12小时</span>
-      <span class="achievement"><i class="fas fa-skull-crossbones"></i> Debug到凌晨四点</span>
-      <span class="achievement"><i class="fas fa-bug"></i> 亲手制造100个bug</span>
-      <span class="achievement"><i class="fas fa-mug-hot"></i> 一天喝5杯咖啡</span>
-      <span class="achievement"><i class="fas fa-rotate"></i> git push --force 并存活</span>
-      <span class="achievement"><i class="fas fa-comment-dots"></i> 给博客写了看板娘</span>
-      <span class="achievement"><i class="fas fa-circle-exclamation"></i> Stack Overflow提问被标记重复</span>
-      <span class="achievement"><i class="fas fa-bomb"></i> 在生产环境执行 rm -rf /</span>
-    </div>
-    <p style="color: var(--text-tertiary); font-size: 0.8em; margin-bottom: 0;">
-      * 成就「在生产环境执行 rm -rf /」已被管理员撤回，改名为「差点在生产环境执行 rm -rf /」。
-    </p>
-  </div>
-</div>
-
-<div class="divider">✦ ✦ ✦</div>
-
-## 关于这个博客
-
-这里是 水星引力 的秘密基地（其实就是一个 Hexo 博客）。
-
-在这里你可以看到：
-
-<ul class="icon-list">
-  <li><i class="fas fa-burst"></i> 我踩过的坑（以及是怎么爬出来的）</li>
-  <li><i class="fas fa-lightbulb"></i> 我学到的东西（在忘掉之前赶紧记下来）</li>
-  <li><i class="fas fa-gamepad"></i> 我的瞎折腾记录（包括但不限于凌晨三点部署服务）</li>
-  <li><i class="fas fa-face-laugh-beam"></i> 我的翻车合集（持续更新中）</li>
-</ul>
-
-> "Talk is cheap, show me the code."  
-> —— Linus Torvalds
-
-<details>
-<summary>🌌 中二病发作时的自我介绍（点击展开）</summary>
-
-> 吾乃降临于无尽虚空中的观测者，曾亲手封印过三个崩坏的宇宙。右手缠绕着连神都畏惧的"黑炎龙"，为了守护这个世界的平衡，我自愿将力量封印在左眼。如果你在深夜看到我的ID亮起，请记住——那不是在线，而是次元裂缝的共鸣。警告：凡人，不要试图窥探我面具下的真名，否则你的键盘将被来自深渊的恶意吞噬。
-
-</details>
-
-但其实更多时候是：
-
-> "Code is cheap, show me the bug."  
-> —— 每一个在凌晨 debug 的程序员
-
-<div class="divider">✦ ✦ ✦</div>
-
-## 背景音乐
-
-页面左下角的背景音乐来自 [Bogo Cat 猫猫乐队](https://v.douyin.com/dASj3_YY95A/) 的翻唱，原曲为 Justin Bieber 的作品。
-
-<div class="divider">✦ ✦ ✦</div>
-
-## 联系方式
-
-<p style="color: var(--text-secondary); margin-bottom: 12px;">如果你想找我聊天（或者想帮我 debug），可以在这里找到我：</p>
-
-<div class="contact-grid">
-  <a href="https://github.com/Shi-xiaotong" class="contact-card" target="_blank">
-    <span class="contact-icon"><i class="fab fa-github"></i></span>
-    <span class="contact-info">GitHub<small>看我写的烂代码</small></span>
-  </a>
-  <a href="mailto:505350617@qq.com" class="contact-card">
-    <span class="contact-icon"><i class="fas fa-envelope"></i></span>
-    <span class="contact-info">Email<small>505350617@qq.com</small></span>
-  </a>
-  <a href="https://wpa.qq.com/msgrd?v=3&uin=505350617" class="contact-card" target="_blank">
-    <span class="contact-icon"><i class="fab fa-qq"></i></span>
-    <span class="contact-info">QQ<small>最原始的联系方式</small></span>
-  </a>
-</div>
-
----
-
-## 致谢开源项目
-
-本博客基于 Hexo + Butterfly 主题搭建，看板娘来自 Live2D Widget。感谢这些优秀的开源项目与作者。
-
----
-
-<p style="text-align: center; color: var(--text-tertiary); font-size: 0.85em; margin-top: 30px;">
-  <i class="fas fa-shield-halved" style="margin-right: 4px;"></i>
-  本站 Live2D 看板娘组件来自 [stevenjoezhang/live2d-widget](https://github.com/stevenjoezhang/live2d-widget)，<br>
-  模型为 bilibili 出品的 22娘/33娘，版权归 bilibili 所有。<br>
-  如有侵权，请联系删除相关内容。
-</p>
