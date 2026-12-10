@@ -36,10 +36,16 @@ body {
 }
 
 /* ── Navigation Bar ── */
+/* 顶部一行：「全部」+ 搜索框；下一整行：分类网格 */
 .bookmarks-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "navmain navsearch"
+    "navinner navinner";
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 10px;
   margin-bottom: 28px;
   padding: 12px 14px 14px;
   background: var(--card-bg);
@@ -50,16 +56,15 @@ body {
   top: 12px;
   z-index: 20;
 }
-/* 「全部」单独一行，与分类之间用分隔线隔开 */
 .bookmarks-nav-main {
+  grid-area: navmain;
   display: flex;
   align-items: center;
   gap: 4px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--border);
 }
 /* 分类网格：每行固定列数，保证排列整齐 */
 .bookmarks-nav-inner {
+  grid-area: navinner;
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 4px;
@@ -68,8 +73,9 @@ body {
 .bookmarks-nav-item {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
-  padding: 7px 12px;
+  padding: 7px 10px;
   border-radius: var(--radius-md);
   border: 1px solid transparent;
   background: transparent;
@@ -82,7 +88,6 @@ body {
   transition: all var(--duration-fast) var(--ease-out);
   min-height: 34px;
   letter-spacing: 0.01em;
-  justify-content: flex-start;
 }
 .bookmarks-nav-item svg {
   width: 15px; height: 15px; flex-shrink: 0;
@@ -103,8 +108,8 @@ body {
 }
 .bookmarks-nav-item.active svg { opacity: 1; color: var(--btn-color); }
 
-/* 搜索单独占一行 */
-.bookmarks-search { position: relative; }
+/* 搜索框与「全部」同处顶部一行 */
+.bookmarks-search { grid-area: navsearch; position: relative; width: 100%; }
 .bookmarks-search > svg {
   position: absolute; left: 14px; top: 50%;
   transform: translateY(-50%);
