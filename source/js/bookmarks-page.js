@@ -10,6 +10,11 @@ var CATEGORIES = [
       { name: 'Baidu', url: 'https://www.baidu.com', icon: 'https://www.baidu.com/favicon.ico' },
       { name: 'DuckDuckGo', url: 'https://duckduckgo.com', icon: 'https://duckduckgo.com/favicon.ico' },
       { name: 'Perplexity', url: 'https://www.perplexity.ai', icon: 'https://www.perplexity.ai/favicon.ico' },
+      { name: '\u641C\u72D7', url: 'https://www.sogou.com', icon: 'https://www.sogou.com/favicon.ico' },
+      { name: '360\u641C\u7D22', url: 'https://www.so.com', icon: 'https://www.so.com/favicon.ico' },
+      { name: 'Yandex', url: 'https://yandex.com', icon: 'https://yandex.com/favicon.ico' },
+      { name: 'Brave Search', url: 'https://search.brave.com', icon: 'https://search.brave.com/favicon.ico' },
+      { name: '\u79D8\u5854AI\u641C\u7D22', url: 'https://metaso.cn', icon: 'https://metaso.cn/favicon.ico' },
     ]
   },
   {
@@ -31,6 +36,14 @@ var CATEGORIES = [
       { name: '\u54E9\u5E03\u54E9\u5E03AI', url: 'https://www.liblib.art', icon: 'https://www.liblib.art/favicon.ico' },
       { name: 'Midjourney', url: 'https://www.midjourney.com', icon: 'https://www.midjourney.com/favicon.ico' },
       { name: 'Runway', url: 'https://runwayml.com', icon: 'https://runwayml.com/favicon.ico' },
+      { name: 'Grok', url: 'https://grok.com', icon: 'https://grok.com/favicon.ico' },
+      { name: 'GitHub Copilot', url: 'https://github.com/features/copilot', icon: 'https://github.com/features/copilot/favicon.ico' },
+      { name: 'Manus', url: 'https://manus.im', icon: 'https://manus.im/favicon.ico' },
+      { name: 'NotebookLM', url: 'https://notebooklm.google.com', icon: 'https://notebooklm.google.com/favicon.ico' },
+      { name: '\u5373\u68A6AI', url: 'https://jimeng.jianying.com', icon: 'https://jimeng.jianying.com/favicon.ico' },
+      { name: '\u53EF\u7075AI', url: 'https://klingai.kuaishou.com', icon: 'https://klingai.kuaishou.com/favicon.ico' },
+      { name: 'Suno', url: 'https://suno.com', icon: 'https://suno.com/favicon.ico' },
+      { name: '\u667A\u8C31\u6E05\u8A00', url: 'https://chatglm.cn', icon: 'https://chatglm.cn/favicon.ico' },
     ]
   },
   {
@@ -65,6 +78,16 @@ var CATEGORIES = [
       { name: 'Postman', url: 'https://www.postman.com', icon: 'https://www.postman.com/favicon.ico' },
       { name: 'LeetCode', url: 'https://leetcode.cn', icon: 'https://leetcode.cn/favicon.ico' },
       { name: 'Regex101', url: 'https://regex101.com', icon: 'https://regex101.com/favicon.ico' },
+      { name: 'W3Schools', url: 'https://www.w3schools.com', icon: 'https://www.w3schools.com/favicon.ico' },
+      { name: 'CSDN', url: 'https://www.csdn.net', icon: 'https://www.csdn.net/favicon.ico' },
+      { name: 'OSCHINA', url: 'https://www.oschina.net', icon: 'https://www.oschina.net/favicon.ico' },
+      { name: 'DevDocs', url: 'https://devdocs.io', icon: 'https://devdocs.io/favicon.ico' },
+      { name: 'CodeSandbox', url: 'https://codesandbox.io', icon: 'https://codesandbox.io/favicon.ico' },
+      { name: 'CyberChef', url: 'https://gchq.github.io/CyberChef', icon: 'https://gchq.github.io/CyberChef/favicon.ico' },
+      { name: 'Hoppscotch', url: 'https://hoppscotch.io', icon: 'https://hoppscotch.io/favicon.ico' },
+      { name: 'Cursor', url: 'https://cursor.com', icon: 'https://cursor.com/favicon.ico' },
+      { name: 'Rust', url: 'https://www.rust-lang.org', icon: 'https://www.rust-lang.org/favicon.ico' },
+      { name: 'Python', url: 'https://www.python.org', icon: 'https://www.python.org/favicon.ico' },
     ]
   },
   {
@@ -80,6 +103,16 @@ var CATEGORIES = [
       { name: 'IconFont', url: 'https://www.iconfont.cn', icon: 'https://www.iconfont.cn/favicon.ico' },
       { name: 'Coolors', url: 'https://coolors.co', icon: 'https://coolors.co/favicon.ico' },
       { name: 'Storyset', url: 'https://storyset.com', icon: 'https://storyset.com/favicon.ico' },
+      { name: 'Pinterest', url: 'https://www.pinterest.com', icon: 'https://www.pinterest.com/favicon.ico' },
+      { name: '\u7AD9\u9177ZCOOL', url: 'https://www.zcool.com.cn', icon: 'https://www.zcool.com.cn/favicon.ico' },
+      { name: '\u82B1\u74E3\u7F51', url: 'https://huaban.com', icon: 'https://huaban.com/favicon.ico' },
+      { name: 'Awwwards', url: 'https://www.awwwards.com', icon: 'https://www.awwwards.com/favicon.ico' },
+      { name: 'Pixabay', url: 'https://pixabay.com', icon: 'https://pixabay.com/favicon.ico' },
+      { name: 'unDraw', url: 'https://undraw.co', icon: 'https://undraw.co/favicon.ico' },
+      { name: '\u5B57\u7531', url: 'https://www.hellofont.cn', icon: 'https://www.hellofont.cn/favicon.ico' },
+      { name: 'Font Awesome', url: 'https://fontawesome.com', icon: 'https://fontawesome.com/favicon.ico' },
+      { name: 'Google Fonts', url: 'https://fonts.google.com', icon: 'https://fonts.google.com/favicon.ico' },
+      { name: '\u5373\u65F6\u8BBE\u8BA1', url: 'https://js.design', icon: 'https://js.design/favicon.ico' },
     ]
   },
   {
@@ -103,6 +136,8 @@ var CATEGORIES = [
       { name: '\u8003\u8BD5\u9177', url: 'https://www.examcoo.com', icon: 'https://www.examcoo.com/favicon.ico' },
       { name: '\u8D85\u661F\u5C14\u96C5', url: 'https://erya.mooc.chaoxing.com', icon: 'https://erya.mooc.chaoxing.com/favicon.ico' },
       { name: 'Khan Academy', url: 'https://www.khanacademy.org', icon: 'https://www.khanacademy.org/favicon.ico' },
+      { name: 'TED', url: 'https://www.ted.com', icon: 'https://www.ted.com/favicon.ico' },
+      { name: 'edX', url: 'https://www.edx.org', icon: 'https://www.edx.org/favicon.ico' },
     ]
   },
   {
@@ -136,6 +171,10 @@ var CATEGORIES = [
       { name: '\u52A8\u6F2B\u82B1\u56ED', url: 'https://www.dmhy.org', icon: 'https://www.dmhy.org/favicon.ico' },
       { name: 'Bangumi', url: 'https://bangumi.tv', icon: 'https://bangumi.tv/favicon.ico' },
       { name: 'AcFun', url: 'https://www.acfun.cn', icon: 'https://www.acfun.cn/favicon.ico' },
+      { name: '\u5FEB\u624B', url: 'https://www.kuaishou.com', icon: 'https://www.kuaishou.com/favicon.ico' },
+      { name: 'SoundCloud', url: 'https://soundcloud.com', icon: 'https://soundcloud.com/favicon.ico' },
+      { name: 'Apple Music', url: 'https://music.apple.com', icon: 'https://music.apple.com/favicon.ico' },
+      { name: '\u559C\u9A6C\u62C9\u96C5', url: 'https://www.ximalaya.com', icon: 'https://www.ximalaya.com/favicon.ico' },
     ]
   },
   {
@@ -147,6 +186,13 @@ var CATEGORIES = [
       { name: '\u4EAC\u4E1C', url: 'https://www.jd.com', icon: 'https://www.jd.com/favicon.ico' },
       { name: '\u62FC\u591A\u591A', url: 'https://www.pinduoduo.com', icon: 'https://www.pinduoduo.com/favicon.ico' },
       { name: '\u95F2\u9C7C', url: 'https://www.goofish.com', icon: 'https://www.goofish.com/favicon.ico' },
+      { name: '\u5929\u732B', url: 'https://www.tmall.com', icon: 'https://www.tmall.com/favicon.ico' },
+      { name: '1688', url: 'https://www.1688.com', icon: 'https://www.1688.com/favicon.ico' },
+      { name: '\u552F\u54C1\u4F1A', url: 'https://www.vip.com', icon: 'https://www.vip.com/favicon.ico' },
+      { name: '\u5F97\u7269', url: 'https://www.dewu.com', icon: 'https://www.dewu.com/favicon.ico' },
+      { name: '\u4EC0\u4E48\u503C\u5F97\u4E70', url: 'https://www.smzdm.com', icon: 'https://www.smzdm.com/favicon.ico' },
+      { name: 'Amazon', url: 'https://www.amazon.com', icon: 'https://www.amazon.com/favicon.ico' },
+      { name: '\u82CF\u5B81\u6613\u8D2D', url: 'https://www.suning.com', icon: 'https://www.suning.com/favicon.ico' },
     ]
   },
   {
@@ -164,6 +210,14 @@ var CATEGORIES = [
       { name: 'TechCrunch', url: 'https://techcrunch.com', icon: 'https://techcrunch.com/favicon.ico' },
       { name: 'The Verge', url: 'https://www.theverge.com', icon: 'https://www.theverge.com/favicon.ico' },
       { name: 'BBC News', url: 'https://www.bbc.com/news', icon: 'https://www.bbc.com/favicon.ico' },
+      { name: '\u65B0\u534E\u7F51', url: 'https://www.news.cn', icon: 'https://www.news.cn/favicon.ico' },
+      { name: '\u592E\u89C6\u65B0\u95FB', url: 'https://news.cctv.com', icon: 'https://news.cctv.com/favicon.ico' },
+      { name: '\u8D22\u65B0', url: 'https://www.caixin.com', icon: 'https://www.caixin.com/favicon.ico' },
+      { name: '\u754C\u9762\u65B0\u95FB', url: 'https://www.jiemian.com', icon: 'https://www.jiemian.com/favicon.ico' },
+      { name: '\u7B2C\u4E00\u8D22\u7ECF', url: 'https://www.yicai.com', icon: 'https://www.yicai.com/favicon.ico' },
+      { name: '\u6781\u5BA2\u516C\u56ED', url: 'https://www.geekpark.net', icon: 'https://www.geekpark.net/favicon.ico' },
+      { name: '\u673A\u5668\u4E4B\u5FC3', url: 'https://www.jiqizhixin.com', icon: 'https://www.jiqizhixin.com/favicon.ico' },
+      { name: '\u91CF\u5B50\u4F4D', url: 'https://www.qbitai.com', icon: 'https://www.qbitai.com/favicon.ico' },
     ]
   },
   {
@@ -180,6 +234,12 @@ var CATEGORIES = [
       { name: 'Google Cloud', url: 'https://cloud.google.com', icon: 'https://cloud.google.com/favicon.ico' },
       { name: 'Azure', url: 'https://portal.azure.com', icon: 'https://portal.azure.com/favicon.ico' },
       { name: '\u534E\u4E3A\u4E91', url: 'https://www.huaweicloud.com', icon: 'https://www.huaweicloud.com/favicon.ico' },
+      { name: '\u767E\u5EA6\u667A\u80FD\u4E91', url: 'https://cloud.baidu.com', icon: 'https://cloud.baidu.com/favicon.ico' },
+      { name: '\u706B\u5C71\u5F15\u64CE', url: 'https://www.volcengine.com', icon: 'https://www.volcengine.com/favicon.ico' },
+      { name: 'DigitalOcean', url: 'https://www.digitalocean.com', icon: 'https://www.digitalocean.com/favicon.ico' },
+      { name: 'Supabase', url: 'https://supabase.com', icon: 'https://supabase.com/favicon.ico' },
+      { name: '\u53C8\u62CD\u4E91', url: 'https://www.upyun.com', icon: 'https://www.upyun.com/favicon.ico' },
+      { name: '\u4E03\u725B\u4E91', url: 'https://www.qiniu.com', icon: 'https://www.qiniu.com/favicon.ico' },
     ]
   },
   {
@@ -193,6 +253,11 @@ var CATEGORIES = [
       { name: '\u5FAE\u4FE1\u516C\u4F17\u5E73\u53F0', url: 'https://mp.weixin.qq.com', icon: 'https://mp.weixin.qq.com/favicon.ico' },
       { name: 'X (Twitter)', url: 'https://x.com', icon: 'https://x.com/favicon.ico' },
       { name: 'Telegram', url: 'https://web.telegram.org', icon: 'https://telegram.org/favicon.ico' },
+      { name: '\u767E\u5EA6\u8D34\u5427', url: 'https://tieba.baidu.com', icon: 'https://tieba.baidu.com/favicon.ico' },
+      { name: 'QQ\u7A7A\u95F4', url: 'https://qzone.qq.com', icon: 'https://qzone.qq.com/favicon.ico' },
+      { name: 'LinkedIn', url: 'https://www.linkedin.com', icon: 'https://www.linkedin.com/favicon.ico' },
+      { name: 'Reddit', url: 'https://www.reddit.com', icon: 'https://www.reddit.com/favicon.ico' },
+      { name: 'Discord', url: 'https://discord.com', icon: 'https://discord.com/favicon.ico' },
     ]
   },
   {
@@ -212,6 +277,10 @@ var CATEGORIES = [
       { name: '\u5938\u514B\u7F51\u76D8\u793E', url: 'https://kuakes.com', icon: 'https://kuakes.com/favicon.ico' },
       { name: 'BT\u78C1\u529B', url: 'https://www.btbtla.com', icon: 'https://www.btbtla.com/favicon.ico' },
       { name: '\u7EB8\u9E33\u78C1\u529B', url: 'https://magnet.kiteyuan.info', icon: 'https://magnet.kiteyuan.info/favicon.ico' },
+      { name: 'Google Drive', url: 'https://drive.google.com', icon: 'https://drive.google.com/favicon.ico' },
+      { name: 'Dropbox', url: 'https://www.dropbox.com', icon: 'https://www.dropbox.com/favicon.ico' },
+      { name: 'MEGA', url: 'https://mega.nz', icon: 'https://mega.nz/favicon.ico' },
+      { name: '\u5929\u7FFC\u4E91\u76D8', url: 'https://cloud.189.cn', icon: 'https://cloud.189.cn/favicon.ico' },
     ]
   },
   {
@@ -221,6 +290,10 @@ var CATEGORIES = [
     sites: [
       { name: 'survev.io', url: 'https://survev.io', icon: 'https://survev.io/favicon.ico' },
       { name: 'Narrow One', url: 'https://narrow.one', icon: 'https://narrow.one/favicon.ico' },
+      { name: '4399\u5C0F\u6E38\u620F', url: 'https://www.4399.com', icon: 'https://www.4399.com/favicon.ico' },
+      { name: '7k7k', url: 'https://www.7k7k.com', icon: 'https://www.7k7k.com/favicon.ico' },
+      { name: 'Poki', url: 'https://poki.com', icon: 'https://poki.com/favicon.ico' },
+      { name: 'Crazy Games', url: 'https://www.crazygames.com', icon: 'https://www.crazygames.com/favicon.ico' },
     ]
   },
   {
@@ -238,6 +311,8 @@ var CATEGORIES = [
       { name: 'Wallhaven', url: 'https://wallhaven.cc', icon: 'https://wallhaven.cc/favicon.ico' },
       { name: 'Alphacoders', url: 'https://wall.alphacoders.com', icon: 'https://wall.alphacoders.com/favicon.ico' },
       { name: 'WallpapersHome', url: 'https://wallpapershome.com', icon: 'https://wallpapershome.com/favicon.ico' },
+      { name: '\u5F7C\u5CB8\u56FE\u7F51', url: 'https://pic.netbian.com', icon: 'https://pic.netbian.com/favicon.ico' },
+      { name: 'Wallpaper Flare', url: 'https://www.wallpaperflare.com', icon: 'https://www.wallpaperflare.com/favicon.ico' },
     ]
   },
   {
@@ -252,6 +327,18 @@ var CATEGORIES = [
       { name: 'ProcessOn', url: 'https://www.processon.com', icon: 'https://www.processon.com/favicon.ico' },
       { name: 'Wikipedia', url: 'https://www.wikipedia.org', icon: 'https://www.wikipedia.org/favicon.ico' },
       { name: 'DeepL', url: 'https://www.deepl.com', icon: 'https://www.deepl.com/favicon.ico' },
+      { name: 'iLovePDF', url: 'https://www.ilovepdf.com', icon: 'https://www.ilovepdf.com/favicon.ico' },
+      { name: 'TinyPNG', url: 'https://tinypng.com', icon: 'https://tinypng.com/favicon.ico' },
+      { name: 'Remove.bg', url: 'https://www.remove.bg', icon: 'https://www.remove.bg/favicon.ico' },
+      { name: 'Squoosh', url: 'https://squoosh.app', icon: 'https://squoosh.app/favicon.ico' },
+      { name: 'Smallpdf', url: 'https://smallpdf.com', icon: 'https://smallpdf.com/favicon.ico' },
+      { name: 'PDF24', url: 'https://www.pdf24.org', icon: 'https://www.pdf24.org/favicon.ico' },
+      { name: '\u8349\u6599\u4E8C\u7EF4\u7801', url: 'https://cli.im', icon: 'https://cli.im/favicon.ico' },
+      { name: '\u7AD9\u957F\u5DE5\u5177', url: 'https://tool.chinaz.com', icon: 'https://tool.chinaz.com/favicon.ico' },
+      { name: '\u4ECA\u65E5\u70ED\u699C', url: 'https://tophub.today', icon: 'https://tophub.today/favicon.ico' },
+      { name: '\u817E\u8BAF\u6587\u6863', url: 'https://docs.qq.com', icon: 'https://docs.qq.com/favicon.ico' },
+      { name: '\u8BED\u96C0', url: 'https://www.yuque.com', icon: 'https://www.yuque.com/favicon.ico' },
+      { name: '\u6709\u9053\u7FFB\u8BD1', url: 'https://fanyi.youdao.com', icon: 'https://fanyi.youdao.com/favicon.ico' },
     ]
   }
 ];
