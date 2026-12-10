@@ -1,4 +1,4 @@
-// 博客认证 Worker：登录、注册、OAuth、个人资料与账号管理。
+// 博客认证 Worker：邮箱密码登录、GitHub/Google OAuth、个人资料与账号管理。
 
 var CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -53,25 +53,6 @@ function generateId() {
   return crypto.randomUUID();
 }
 
-function generateCode() {
-  const range = 900000;
-  const limit = Math.floor(0x100000000 / range) * range;
-  const buf = new Uint32Array(1);
-  let n;
-  do {
-    crypto.getRandomValues(buf);
-    n = buf[0];
-  } while (n >= limit);
-  return String(100000 + (n % range));
-}
-
-// D1 的 datetime('now') 使用 UTC 的 'YYYY-MM-DD HH:MM:SS' 文本。
-// 必须保持同一格式，否则字符串比较会把 ISO 里的 'T' 当成更大字符，导致验证码不过期。
-function sqliteUtc(offsetMinutes = 0) {
-  return new Date(Date.now() + offsetMinutes * 60000)
-    .toISOString().replace('T', ' ').replace(/\.\d{3}Z$/, '');
-}
-
 async function hashPassword(password) {
   const encoder = new TextEncoder();
   const salt = crypto.getRandomValues(new Uint8Array(16));
@@ -105,9 +86,6 @@ async function verifyPassword(password, stored) {
 
 var ATTEMPT_LIMITS = {
   login: { max: 5, lockMinutes: 15 },
-  verifycode: { max: 5, lockMinutes: 15 },
-  registerverify: { max: 5, lockMinutes: 15 },
-  resetverify: { max: 5, lockMinutes: 15 },
 };
 
 // Returns a human-readable lockout message, or null when the key is free to try.
@@ -152,24 +130,6 @@ async function clearAttempts(env, kind, key) {
   await env.DB.prepare(
     "DELETE FROM api_attempts WHERE kind = ?1 AND key = ?2"
   ).bind(kind, key).run();
-}
-
-async function sendEmail(env, to, subject, html) {
-  const key = env.RESEND_API_KEY;
-  if (!key) {
-    console.error('[email] RESEND_API_KEY 未配置，邮件未发送');
-    throw new Error('邮件服务未配置（RESEND_API_KEY 缺失）');
-  }
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: env.EMAIL_FROM || '水星引力m 博客 <noreply@233002.xyz>', to, subject, html }),
-  });
-  if (!res.ok) {
-    const err = await res.text();
-    console.error('[email] send failed:', err.slice(0, 500));
-    throw new Error('邮件发送失败');
-  }
 }
 
 // ─── Database migration ───────────────────────────────────────────────────────
@@ -231,26 +191,6 @@ async function ensureTables(env) {
   )`).run();
   await env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_as_token ON anime_sessions(token)`).run();
   await env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_as_user ON anime_sessions(user_id)`).run();
-
-  // Verification / password reset codes
-  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS anime_password_codes (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    email TEXT NOT NULL,
-    code TEXT NOT NULL,
-    type TEXT NOT NULL DEFAULT 'register',
-    used INTEGER DEFAULT 0,
-    expires_at TEXT NOT NULL,
-    created_at TEXT DEFAULT (datetime('now'))
-  )`).run();
-  await env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_apc_email ON anime_password_codes(email, code)`).run();
-
-  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS anime_verify_codes (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    email TEXT NOT NULL,
-    code TEXT NOT NULL,
-    created_at TEXT DEFAULT (datetime('now'))
-  )`).run();
-  await env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_avc_email ON anime_verify_codes(email)`).run();
 
   // 一次性 OAuth state（防登录 CSRF）
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS oauth_states (
@@ -318,86 +258,7 @@ async function createSession(env, email) {
   return token;
 }
 
-// ─── New auth handlers ────────────────────────────────────────────────────────
-
-async function handleRegister(env, request) {
-  const { email, type } = await request.json();
-  if (!email || email.indexOf('@') < 0) return badRequest('请输入有效邮箱');
-  const normalized = email.toLowerCase().trim();
-
-  const existing = await env.DB.prepare("SELECT email FROM anime_users WHERE email = ?").bind(normalized).first();
-  if (existing) return badRequest('该邮箱已注册，请直接登录');
-
-  const recent = await env.DB.prepare(
-    "SELECT created_at FROM anime_password_codes WHERE email = ?1 AND type = 'register' AND created_at > datetime('now', '-60 seconds')"
-  ).bind(normalized).first();
-  if (recent) return badRequest('请等待60秒后再试');
-
-  const code = generateCode();
-  const expiresAt = sqliteUtc(10);
-  await env.DB.prepare(
-    `UPDATE anime_password_codes SET used = 1 WHERE email = ? AND type = 'register' AND used = 0`
-  ).bind(normalized).run();
-  await env.DB.prepare(
-    "INSERT INTO anime_password_codes (email, code, type, expires_at) VALUES (?1, ?2, 'register', ?3)"
-  ).bind(normalized, code, expiresAt).run();
-
-  const htmlContent = `<div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px">
-    <h2 style="color:#ffd93d">水星引力m Blog</h2>
-    <p>您的注册验证码为：</p>
-    <div style="font-size:32px;letter-spacing:8px;font-weight:700;color:#ffd93d;background:#1a1a2e;padding:16px;text-align:center;border-radius:8px;margin:16px 0">${code}</div>
-    <p style="color:#888">验证码有效期为10分钟，请勿泄露给他人。</p>
-  </div>`;
-
-  try {
-    await sendEmail(env, normalized, '注册 水星引力m Blog', htmlContent);
-  } catch (e) {
-    return badRequest('邮件发送失败，请稍后重试');
-  }
-  return jsonResponse({ success: true, dev_code: env.DEV_MODE === "true" ? code : undefined });
-}
-
-async function handleRegisterVerify(env, request) {
-  const { email, code, password } = await request.json();
-  if (!email || !code || !password) return badRequest('请填写完整信息');
-  if (password.length < 6) return badRequest('密码至少6位');
-  const normalized = email.toLowerCase().trim();
-
-  const locked = await checkLockout(env, 'registerverify', normalized);
-  if (locked) {
-    await env.DB.prepare(`UPDATE anime_password_codes SET used = 1 WHERE email = ? AND type = 'register'`).bind(normalized).run();
-    return jsonResponse({ error: locked, locked: true }, 429);
-  }
-
-  const existing = await env.DB.prepare("SELECT email FROM anime_users WHERE email = ?").bind(normalized).first();
-  if (existing) return badRequest('该邮箱已注册');
-
-  const vc = await env.DB.prepare(
-    `SELECT id, code FROM anime_password_codes WHERE email = ? AND type = 'register' AND used = 0 AND expires_at > datetime('now') ORDER BY created_at DESC LIMIT 1`
-  ).bind(normalized).first();
-  if (!vc) return badRequest('验证码已过期，请重新获取');
-  if (vc.code !== code) {
-    const r = await recordFailure(env, 'registerverify', normalized);
-    if (r.locked) {
-      await env.DB.prepare(`UPDATE anime_password_codes SET used = 1 WHERE id = ?`).bind(vc.id).run();
-      return jsonResponse({ error: '验证码错误次数过多，请重新获取', locked: true }, 429);
-    }
-    return jsonResponse({ error: `验证码错误，还可尝试 ${r.remaining} 次`, remaining: r.remaining }, 400);
-  }
-  await clearAttempts(env, 'registerverify', normalized);
-
-  await env.DB.prepare(`UPDATE anime_password_codes SET used = 1 WHERE id = ?`).bind(vc.id).run();
-
-  const passwordHash = await hashPassword(password);
-  const name = generateRandomName();
-  await env.DB.prepare(
-    "INSERT INTO anime_users (id, email, auth_type, password_hash, display_name, created_at, last_login, updated_at) VALUES (?1, ?2, 'email', ?3, ?4, datetime('now'), datetime('now'), datetime('now'))"
-  ).bind(generateId(), normalized, passwordHash, name).run();
-
-  const sessionToken = await createSession(env, normalized);
-  const user = await env.DB.prepare("SELECT email, display_name, avatar_url, created_at FROM anime_users WHERE email = ?").bind(normalized).first();
-  return jsonResponse({ token: sessionToken, user });
-}
+// ─── Auth handlers ────────────────────────────────────────────────────────────
 
 async function handleLogin(env, request) {
   const { email, password } = await request.json();
@@ -411,7 +272,7 @@ async function handleLogin(env, request) {
   if (!user) return badRequest('邮箱未注册');
 
   if (!user.password_hash) {
-    return jsonResponse({ error: '请使用 OAuth 登录或重置密码', need_reset: true });
+    return jsonResponse({ error: '该账号未设置密码，请使用 GitHub 或 Google 登录', need_oauth: true });
   }
 
   const valid = await verifyPassword(password, user.password_hash);
@@ -449,151 +310,6 @@ async function handleChangePassword(env, request) {
   const newHash = await hashPassword(new_password);
   await env.DB.prepare("UPDATE anime_users SET password_hash = ?, updated_at = datetime('now') WHERE email = ?").bind(newHash, email).run();
   return jsonResponse({ success: true, message: '密码设置成功' });
-}
-
-async function handlePasswordReset(env, request) {
-  const { email, type } = await request.json();
-  if (!email || email.indexOf('@') < 0) return badRequest('请输入有效邮箱');
-  const normalized = email.toLowerCase().trim();
-
-  const existing = await env.DB.prepare("SELECT email FROM anime_users WHERE email = ?").bind(normalized).first();
-  if (!existing) return badRequest('该邮箱未注册');
-
-  const recent = await env.DB.prepare(
-    "SELECT created_at FROM anime_password_codes WHERE email = ?1 AND type = 'reset' AND created_at > datetime('now', '-60 seconds')"
-  ).bind(normalized).first();
-  if (recent) return badRequest('请等待60秒后再试');
-
-  const code = generateCode();
-  const expiresAt = sqliteUtc(10);
-  await env.DB.prepare(
-    `UPDATE anime_password_codes SET used = 1 WHERE email = ? AND type = 'reset' AND used = 0`
-  ).bind(normalized).run();
-  await env.DB.prepare(
-    "INSERT INTO anime_password_codes (email, code, type, expires_at) VALUES (?1, ?2, 'reset', ?3)"
-  ).bind(normalized, code, expiresAt).run();
-
-  const htmlContent = `<div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px">
-    <h2 style="color:#ffd93d">水星引力m Blog</h2>
-    <p>您的重置密码验证码为：</p>
-    <div style="font-size:32px;letter-spacing:8px;font-weight:700;color:#ffd93d;background:#1a1a2e;padding:16px;text-align:center;border-radius:8px;margin:16px 0">${code}</div>
-    <p style="color:#888">验证码有效期为10分钟，请勿泄露给他人。</p>
-  </div>`;
-
-  try {
-    await sendEmail(env, normalized, '重置密码 - 水星引力m Blog', htmlContent);
-  } catch (e) {
-    return badRequest('邮件发送失败，请稍后重试');
-  }
-  return jsonResponse({ success: true, dev_code: env.DEV_MODE === "true" ? code : undefined });
-}
-
-async function handlePasswordResetVerify(env, request) {
-  const { email, code, password } = await request.json();
-  if (!email || !code || !password) return badRequest('请填写完整信息');
-  if (password.length < 6) return badRequest('密码至少6位');
-  const normalized = email.toLowerCase().trim();
-
-  const locked = await checkLockout(env, 'resetverify', normalized);
-  if (locked) {
-    await env.DB.prepare(`UPDATE anime_password_codes SET used = 1 WHERE email = ? AND type = 'reset'`).bind(normalized).run();
-    return jsonResponse({ error: locked, locked: true }, 429);
-  }
-
-  const user = await env.DB.prepare("SELECT email FROM anime_users WHERE email = ?").bind(normalized).first();
-  if (!user) return badRequest('该邮箱未注册');
-
-  const vc = await env.DB.prepare(
-    `SELECT id, code FROM anime_password_codes WHERE email = ? AND type = 'reset' AND used = 0 AND expires_at > datetime('now') ORDER BY created_at DESC LIMIT 1`
-  ).bind(normalized).first();
-  if (!vc) return badRequest('验证码已过期，请重新获取');
-  if (vc.code !== code) {
-    const r = await recordFailure(env, 'resetverify', normalized);
-    if (r.locked) {
-      await env.DB.prepare(`UPDATE anime_password_codes SET used = 1 WHERE id = ?`).bind(vc.id).run();
-      return jsonResponse({ error: '验证码错误次数过多，请重新获取', locked: true }, 429);
-    }
-    return jsonResponse({ error: `验证码错误，还可尝试 ${r.remaining} 次`, remaining: r.remaining }, 400);
-  }
-  await clearAttempts(env, 'resetverify', normalized);
-
-  await env.DB.prepare(`UPDATE anime_password_codes SET used = 1 WHERE id = ?`).bind(vc.id).run();
-
-  const newHash = await hashPassword(password);
-  await env.DB.prepare("UPDATE anime_users SET password_hash = ?, updated_at = datetime('now') WHERE email = ?").bind(newHash, normalized).run();
-
-  const sessionToken = await createSession(env, normalized);
-  const userData = await env.DB.prepare("SELECT email, display_name, avatar_url, created_at FROM anime_users WHERE email = ?").bind(normalized).first();
-  return jsonResponse({ token: sessionToken, user: userData });
-}
-
-// ─── Existing auth handlers (modified) ────────────────────────────────────────
-
-async function handleSendCode(env, request) {
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return badRequest("Invalid JSON");
-  }
-  const { email } = body;
-  if (!email || !email.includes("@")) return badRequest("Valid email required");
-  const normalizedEmail = email.toLowerCase().trim();
-  const recent = await env.DB.prepare(
-    "SELECT created_at FROM anime_verify_codes WHERE email = ?1 AND created_at > datetime('now', '-60 seconds')"
-  ).bind(normalizedEmail).first();
-  if (recent) return badRequest("请等待60秒后再试");
-  const code = generateCode();
-  await env.DB.prepare(
-    "INSERT OR REPLACE INTO anime_verify_codes (email, code, created_at) VALUES (?1, ?2, datetime('now'))"
-  ).bind(normalizedEmail, code).run();
-  if (env.DEV_MODE !== "true") {
-    const html = `<div style="font-family:sans-serif;max-width:400px;margin:0 auto;padding:20px"><h2 style="color:#ffd93d">水星引力m 博客</h2><p>你的登录验证码是：</p><div style="font-size:32px;font-weight:bold;letter-spacing:8px;padding:16px;background:#1a1a2e;border-radius:8px;text-align:center;color:#ffd93d">${code}</div><p style="color:#888;font-size:13px">验证码 5 分钟内有效，请勿泄露给他人。</p></div>`;
-    try {
-      await sendEmail(env, normalizedEmail, "登录验证码 - 水星引力m 博客", html);
-    } catch {
-      return jsonResponse({ error: "邮件发送失败，请稍后重试" }, 500);
-    }
-  }
-  return jsonResponse({ success: true, ...env.DEV_MODE === "true" ? { dev_code: code } : {} });
-}
-
-async function handleVerifyCode(env, request) {
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return badRequest("Invalid JSON");
-  }
-  const { email, code } = body;
-  if (!email || !code) return badRequest("Email and code required");
-  const normalizedEmail = email.toLowerCase().trim();
-  const locked = await checkLockout(env, 'verifycode', normalizedEmail);
-  if (locked) {
-    await env.DB.prepare("DELETE FROM anime_verify_codes WHERE email = ?").bind(normalizedEmail).run();
-    return jsonResponse({ error: locked, locked: true }, 429);
-  }
-
-  const record = await env.DB.prepare(
-    "SELECT code, created_at FROM anime_verify_codes WHERE email = ?"
-  ).bind(normalizedEmail).first();
-  if (!record) return badRequest("请先获取验证码");
-  if (record.code !== code) {
-    const r = await recordFailure(env, 'verifycode', normalizedEmail);
-    if (r.locked) {
-      await env.DB.prepare("DELETE FROM anime_verify_codes WHERE email = ?").bind(normalizedEmail).run();
-      return jsonResponse({ error: "验证码错误次数过多，请重新获取", locked: true }, 429);
-    }
-    return jsonResponse({ error: `验证码错误，还可尝试 ${r.remaining} 次`, remaining: r.remaining }, 400);
-  }
-  await clearAttempts(env, 'verifycode', normalizedEmail);
-  const codeTime = (new Date(record.created_at + "Z")).getTime();
-  if (Date.now() - codeTime > 5 * 60 * 1000) return badRequest("验证码已过期，请重新获取");
-  await env.DB.prepare("DELETE FROM anime_verify_codes WHERE email = ?").bind(normalizedEmail).run();
-  await upsertUser(env, normalizedEmail, "email", `email:${normalizedEmail}`, "", "");
-  const sessionToken = await createSession(env, normalizedEmail);
-  const user = await env.DB.prepare("SELECT email, display_name, avatar_url FROM anime_users WHERE email = ?").bind(normalizedEmail).first();
-  return jsonResponse({ token: sessionToken, user });
 }
 
 async function handleAuthMe(env, request) {
@@ -925,21 +641,13 @@ async function handleRequest(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
 
-    // ── New auth routes ──
+    // ── 认证路由：邮箱密码 + GitHub/Google OAuth ──
     if (path === "/api/auth/login" && request.method === "POST") return handleLogin(env, request);
-    if (path === "/api/auth/register" && request.method === "POST") return handleRegister(env, request);
-    if (path === "/api/auth/register/verify" && request.method === "POST") return handleRegisterVerify(env, request);
     if (path === "/api/auth/password" && request.method === "PUT") return handleChangePassword(env, request);
-    if (path === "/api/auth/password/reset" && request.method === "POST") return handlePasswordReset(env, request);
-    if (path === "/api/auth/password/reset/verify" && request.method === "POST") return handlePasswordResetVerify(env, request);
-
-    // ── Existing auth routes ──
     if (path === "/api/auth/github") return handleGithubLogin(env, url);
     if (path === "/api/auth/github/callback") return handleGithubCallback(env, url);
     if (path === "/api/auth/google") return handleGoogleLogin(env, url);
     if (path === "/api/auth/google/callback") return handleGoogleCallback(env, url);
-    if (path === "/api/auth/email/send" && request.method === "POST") return handleSendCode(env, request);
-    if (path === "/api/auth/email/verify" && request.method === "POST") return handleVerifyCode(env, request);
     if (path === "/api/auth/me" && request.method === "GET") return handleAuthMe(env, request);
     if (path === "/api/auth/logout" && request.method === "POST") return handleAuthLogout(env, request);
     if (path === "/api/auth/profile") return handleProfile(env, request);

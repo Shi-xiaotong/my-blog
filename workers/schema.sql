@@ -43,27 +43,6 @@ CREATE TABLE IF NOT EXISTS anime_sessions (
 CREATE INDEX IF NOT EXISTS idx_as_token ON anime_sessions(token);
 CREATE INDEX IF NOT EXISTS idx_as_user ON anime_sessions(user_id);
 
-CREATE TABLE IF NOT EXISTS anime_password_codes (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  email TEXT NOT NULL,
-  code TEXT NOT NULL,
-  type TEXT NOT NULL DEFAULT 'register',
-  used INTEGER DEFAULT 0,
-  expires_at TEXT NOT NULL,
-  created_at TEXT DEFAULT (datetime('now'))
-);
-
-CREATE INDEX IF NOT EXISTS idx_apc_email ON anime_password_codes(email, code);
-
-CREATE TABLE IF NOT EXISTS anime_verify_codes (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  email TEXT NOT NULL,
-  code TEXT NOT NULL,
-  created_at TEXT DEFAULT (datetime('now'))
-);
-
-CREATE INDEX IF NOT EXISTS idx_avc_email ON anime_verify_codes(email);
-
 CREATE TABLE IF NOT EXISTS oauth_states (
   state TEXT PRIMARY KEY,
   link_token TEXT,

@@ -143,7 +143,7 @@ Must not appear in generated content:
 - No manual deploy needed — just push to GitHub
 
 ### Workers
-- `workers/src/index.js` — auth Worker (登录、注册、OAuth、个人资料)
+- `workers/src/index.js` — auth Worker (邮箱密码登录、GitHub/Google OAuth、个人资料)
 - Deploy from `workers/`: `npx wrangler deploy`（与 Pages 分开）
 - `npm run deploy` at repo root only builds static files; Pages deploys on git push.
 
