@@ -56,6 +56,11 @@
   color: var(--primary-dark) !important;
 }
 
+/* 搜索按钮已移到菜单末尾：改掉原来作为首项时的左间距，与菜单项自然衔接 */
+#nav #search-button {
+  padding: 0 0 0 4px !important;
+}
+
 /* ─────────────── 2. 导航下拉菜单 ─────────────── */
 #nav .menus_items .sub-menus {
   display: grid !important;
