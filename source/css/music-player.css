@@ -17,8 +17,8 @@
   width: 50px;
   height: 50px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #3A2E22 0%, #4A382C 50%, #3A2E22 100%);
-  box-shadow: 0 4px 14px rgba(120, 90, 60, 0.18);
+  background: linear-gradient(135deg, #1E2A38 0%, #2E4054 50%, #1E2A38 100%);
+  box-shadow: 0 4px 14px rgba(var(--primary-rgb), 0.18);
   display: flex;
   align-items: center;
   justify-content: center;

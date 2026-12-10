@@ -33,15 +33,15 @@ inject:
 # --theme-color 覆盖，因此必须在此显式声明，并与 tokens.css 的 --primary 保持一致。
 theme_color:
   enable: true
-  main: '#B5793F'                     # = --primary
-  paginator: '#B5793F'
-  text_selection: '#B5793F'
-  link_color: '#B5793F'
-  hr_color: '#B5793F'
-  meta_color: '#7A6F63'               # = --text-secondary
-  toc_color: '#B5793F'
-  blockquote_padding_color: '#B5793F'
-  blockquote_background_color: '#B5793F'
+  main: '#3A6EA5'                     # = --primary
+  paginator: '#3A6EA5'
+  text_selection: '#3A6EA5'
+  link_color: '#3A6EA5'
+  hr_color: '#3A6EA5'
+  meta_color: '#5C6B7A'               # = --text-secondary
+  toc_color: '#3A6EA5'
+  blockquote_padding_color: '#3A6EA5'
+  blockquote_background_color: '#3A6EA5'
 
 # 停用不蒜子：第三方数据接口长期 502，侧栏统计项会永久停留在 spinner。
 busuanzi:
