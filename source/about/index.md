@@ -5,9 +5,6 @@ type: about
 ---
 
 <style>
-/* 本页主内容已有完整名片（头像/昵称/简介/社交/数据），隐藏侧栏同款博主卡避免重复。仅作用于 about 页。 */
-#body-wrap.type-about #aside-content .card-info { display: none !important; }
-
 .about-v2 {
   --ac: var(--primary);
   --ac-soft: var(--primary-light);
@@ -54,19 +51,17 @@ type: about
 .about-hero-top { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
 .about-avatar {
   width: 92px; height: 92px; border-radius: 50%; flex-shrink: 0;
-  padding: 4px; border: 2px solid var(--ac);
-  background: var(--ac-soft);
+  background: var(--ac);
   display: flex; align-items: center; justify-content: center;
-  overflow: hidden;
+  position: relative;
+  box-shadow: 0 0 0 5px var(--card-bg), 0 0 0 7px var(--ac);
 }
-.about-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
-.about-avatar .avatar-fallback {
-  font-size: 34px; font-weight: 700; color: var(--ac);
-  width: 100%; height: 100%; border-radius: 50%;
-  display: none; align-items: center; justify-content: center;
+.about-avatar .brand-star {
+  font-size: 42px; font-weight: 800; line-height: 1;
+  color: var(--btn-color);
+  font-family: var(--font-sans);
+  user-select: none;
 }
-.about-avatar.no-img img { display: none; }
-.about-avatar.no-img .avatar-fallback { display: flex; }
 .about-hero-info { flex: 1; min-width: 220px; }
 .about-eyebrow {
   font-size: var(--text-xs); letter-spacing: .22em; font-weight: 600;
@@ -229,9 +224,8 @@ type: about
   <!-- 名片 -->
   <section class="about-hero gl-card">
     <div class="about-hero-top">
-      <div class="about-avatar" id="aboutAvatar">
-        <img src="https://img.233002.xyz/assets/avatar.webp" alt="水星引力" onerror="document.getElementById('aboutAvatar').classList.add('no-img');">
-        <span class="avatar-fallback">星</span>
+      <div class="about-avatar" aria-label="水星引力字标">
+        <span class="brand-star">星</span>
       </div>
       <div class="about-hero-info">
         <div class="about-eyebrow">ABOUT · 关于我</div>
