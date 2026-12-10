@@ -287,7 +287,7 @@ type: about
 <div class="char-card">
   <div class="char-card-inner">
     <div class="rarity">✦ S S R ✦</div>
-    <div class="char-name">水星引力m</div>
+    <div class="char-name">水星引力</div>
     <div class="char-subtitle">「 在 bug 的海洋中寻找 bug 之外的东西 」</div>
     <p style="color: var(--text-secondary); line-height: 1.8;">
       一个被代码选中的普通少年（自封的）。白天假装在写代码，实际上在写 bug；
@@ -385,7 +385,7 @@ type: about
 
 ## 关于这个博客
 
-这里是 水星引力m 的秘密基地（其实就是一个 Hexo 博客）。
+这里是 水星引力 的秘密基地（其实就是一个 Hexo 博客）。
 
 在这里你可以看到：
 
@@ -398,6 +398,13 @@ type: about
 
 > "Talk is cheap, show me the code."  
 > —— Linus Torvalds
+
+<details>
+<summary>🌌 中二病发作时的自我介绍（点击展开）</summary>
+
+> 吾乃降临于无尽虚空中的观测者，曾亲手封印过三个崩坏的宇宙。右手缠绕着连神都畏惧的"黑炎龙"，为了守护这个世界的平衡，我自愿将力量封印在左眼。如果你在深夜看到我的ID亮起，请记住——那不是在线，而是次元裂缝的共鸣。警告：凡人，不要试图窥探我面具下的真名，否则你的键盘将被来自深渊的恶意吞噬。
+
+</details>
 
 但其实更多时候是：
 

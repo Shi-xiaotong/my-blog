@@ -5,8 +5,8 @@
 inject:
   head:
     - <style>#page-header,#page-header::before,#footer,#footer::before{background:transparent!important}</style>
-    # 导航栏标题改为 水星引力m
-    - <style>#blog-info .site-name{font-size:0}#blog-info .site-name::after{content:"水星引力m";font-size:16px}</style>
+    # 导航栏纯字标：水星引力（去 m），加粗微扩字距，深色沉稳
+    - <style>#blog-info .site-name{font-size:0}#blog-info .site-name::after{content:"水星引力";font-size:17px;font-weight:700;letter-spacing:.06em;color:var(--text-strong)}</style>
     # 音乐播放器样式
     - <link rel="stylesheet" href="/css/music-player.css">
     # 全局用户认证样式

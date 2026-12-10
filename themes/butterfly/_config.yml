@@ -30,8 +30,8 @@ theme_color:
 # --------------------------------------
 
 nav:
-  # 导航栏 logo 图片
-  logo: https://img.233002.xyz/assets/logo.webp
+  # 导航栏 logo 图片（留空 = 纯字标方案，站名由 CSS ::after 渲染）
+  logo:
   display_title: true
   display_post_title: true
   # 是否固定导航栏

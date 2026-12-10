@@ -73,7 +73,7 @@ layout: links-page
     <h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:4px"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg> 添加我的友链</h3>
     <p>如果你希望将我的博客添加到你的友链中，可以参考以下信息：</p>
     <div class="my-template">
-      <div class="template-field"><span class="field-label">名称</span><code>水星引力m</code></div>
+      <div class="template-field"><span class="field-label">名称</span><code>水星引力</code></div>
       <div class="template-field"><span class="field-label">头像</span><code>https://img.233002.xyz/assets/avatar.webp</code></div>
       <div class="template-field"><span class="field-label">网址</span><code>https://233002.xyz/</code></div>
       <div class="template-field"><span class="field-label">描述</span><code>编程、折腾、记录生活</code></div>
@@ -245,7 +245,7 @@ layout: links-page
 </style>
 <script>
 function copyTemplate() {
-  var text = '名称：水星引力m\n头像：https://img.233002.xyz/assets/avatar.webp\n网址：https://233002.xyz/\n描述：编程、折腾、记录生活';
+  var text = '名称：水星引力\n头像：https://img.233002.xyz/assets/avatar.webp\n网址：https://233002.xyz/\n描述：编程、折腾、记录生活';
   if (navigator.clipboard) {
     navigator.clipboard.writeText(text).then(function() {
       var btn = document.querySelector('.copy-btn');

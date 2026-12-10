@@ -161,7 +161,7 @@ function ensureModal(){
   if(document.getElementById('site-login-modal'))return;
   var modal=document.createElement('div');modal.id='site-login-modal';
   modal.innerHTML='<div class="slm-box">' +'<button class="slm-close" onclick="hideSiteLoginModal()" aria-label="关闭">×</button>'
-    +'<h3>水星引力m 博客</h3>'
+    +'<h3>水星引力 博客</h3>'
     +'<div class="slm-error" id="slmError"></div>'
     // Login view
     +'<div id="slmLoginView">' +'<p class="slm-sub">登录后即可使用个人中心与互动功能</p>'
