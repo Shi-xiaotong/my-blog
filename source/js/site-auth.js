@@ -13,10 +13,10 @@ function render(){
   if(isLoggedIn()){
     var avatarHtml=user&&user.avatar_url?'<span class="auth-avatar-sm"><img src="'+user.avatar_url+'" alt=""></span>':'<span class="auth-avatar-sm"><i class="fas fa-user" style="font-size:10px"></i></span>';
     var name=user?(user.display_name||(user.email?user.email.split('@')[0]:'User')):'';
-    bar.innerHTML='<div class="menus_item auth-user-info">'
-      +'<span class="site-page child" onclick="window.location.href=\'/user/\'" title="个人中心">'
+    bar.innerHTML='<div class="auth-user-info">'
+      +'<span class="auth-profile" onclick="window.location.href=\'/user/\'" title="个人中心">'
       +  avatarHtml
-      +  '<span> '+name+'</span>'
+      +  '<span class="auth-name">'+name+'</span>'
       +'</span>'
       +'<button class="auth-logout" onclick="siteAuthLogout()" title="退出"><i class="fas fa-sign-out-alt"></i></button>'
       +'</div>';
