@@ -293,10 +293,13 @@ function renderCategories(filter){
 }
 
 function switchCategory(catId){
+  // 没有「全部」按钮，默认即全部。再次点击已选中的分类 = 取消筛选，回到全部。
+  var activeEl = document.querySelector('.bookmarks-nav-item.active');
+  var target = (activeEl && activeEl.dataset.cat === catId) ? null : catId;
   document.querySelectorAll('.bookmarks-nav-item').forEach(function(el){
-    el.classList.toggle('active', el.dataset.cat === catId);
+    el.classList.toggle('active', el.dataset.cat === target);
   });
-  renderCategories(catId === 'all' ? null : catId);
+  renderCategories(target);
 }
 window.switchCategory = switchCategory;
 

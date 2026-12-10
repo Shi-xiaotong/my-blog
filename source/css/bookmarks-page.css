@@ -36,13 +36,13 @@ body {
 }
 
 /* ── Navigation Bar ── */
-/* 顶部一行：「全部」+ 搜索框；下一整行：分类网格 */
+/* 顶部一行：搜索框；下一整行：分类网格。默认展示全部，无「全部」按钮 */
 .bookmarks-nav {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
-    "navmain navsearch"
-    "navinner navinner";
+    "navsearch"
+    "navinner";
   align-items: center;
   column-gap: 12px;
   row-gap: 10px;
@@ -55,12 +55,6 @@ body {
   position: sticky;
   top: 12px;
   z-index: 20;
-}
-.bookmarks-nav-main {
-  grid-area: navmain;
-  display: flex;
-  align-items: center;
-  gap: 4px;
 }
 /* 分类网格：每行固定列数，保证排列整齐 */
 .bookmarks-nav-inner {
@@ -108,7 +102,7 @@ body {
 }
 .bookmarks-nav-item.active svg { opacity: 1; color: var(--btn-color); }
 
-/* 搜索框与「全部」同处顶部一行 */
+/* 搜索框独占顶部一行 */
 .bookmarks-search { grid-area: navsearch; position: relative; width: 100%; }
 .bookmarks-search > svg {
   position: absolute; left: 14px; top: 50%;
