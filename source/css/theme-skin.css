@@ -137,6 +137,20 @@
   -webkit-mask-image: none !important;
   mask-image: none !important;
 }
+/* 首页英文品牌副名：中文标题下方、打字机副标题上方 */
+#page-header #site-info .site-title-en {
+  display: block !important;
+  margin-top: 0.5rem !important;
+  font-size: clamp(0.7rem, 1.6vw, 0.9rem) !important;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-indent: 0.32em;
+  color: var(--primary) !important;
+  opacity: 0.85;
+  text-shadow: none !important;
+}
+[data-theme="dark"] #page-header #site-info .site-title-en { color: var(--primary) !important; }
+
 /* 内页（归档/标签/分类）标题要小得多，不能跟着首页的大字号走 */
 #page-header.not-home-page #site-title {
   font-size: 2rem !important;
