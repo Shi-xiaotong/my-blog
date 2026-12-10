@@ -5,7 +5,6 @@
 (function () {
   window.SITE_CFG = {
     AUTH_API: 'https://auth.233002.xyz',
-    CWD_API: 'https://cwd-api.233002.xyz',
     ADMIN_EMAIL: '505350617@qq.com'
   };
 })();

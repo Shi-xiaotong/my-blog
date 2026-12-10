@@ -16,7 +16,7 @@
 | 博客站点 | **Hexo → Cloudflare Pages** | 免费 | ✅ `www` / 根域 |
 | 反伪造 | **DMARC** `p=reject` | 免费 | ✅ |
 | 图片 | **Cloudflare R2**（`img.233002.xyz`） | 免费额度 | ✅ |
-| 其他子域服务 | **Cloudflare Workers / Pages**（ai/admin/cwd-api/location） | 免费 | ✅ |
+| 其他子域服务 | **Cloudflare Workers / Pages**（ai/location，及历史 hls/ffzy） | 免费 | ✅ |
 | 历史外置服务 | hls / ffzy 代理 | 免费 | ⚠️ 与本站已无关，保留 DNS 仅作记录 |
 
 > ⚠️ 历史坑：Cloudflare「从 Worker 发信（send_email 绑定）」**仅 Workers Paid 可用**，免费版不可用——曾尝试后已回滚为 Resend。
@@ -71,12 +71,10 @@
 |---|---|---|---|
 | `@` | CNAME（扁平化） | `my-blog-3fj.pages.dev` | 博客站根域（已代理，与 MX/TXT 共存靠 CNAME 扁平化） |
 | `www` | CNAME | `my-blog-3fj.pages.dev` | 博客站（已代理） |
-| `admin` | CNAME | `cwd-admin-8pe.pages.dev` | 管理后台（已代理） |
 | `ai` | CNAME | `ai-proxy.233002.workers.dev` | 博客上 AI 小游戏/工具 API 后端（已代理） |
 | `auth` | CNAME | `my-blog-auth.233002.workers.dev` | 博客登录认证 API（已代理） |
 | `hls` | CNAME | `hls-proxy.32b5283fd99d2ea2abdc19507a5cf8d3.workers.dev` | 直播源代理（已代理） |
 | `img` | R2 | bucket `myblog` | 图片资源（已代理） |
-| `cwd-api` | Worker | `cwd-api` | API 后端（已代理） |
 | `ffzy` | Worker | `ffzy-proxy` | 代理（已代理） |
 | `location` | Worker | `ip-api` | IP/位置 API（已代理） |
 
@@ -118,7 +116,8 @@
 
 - ✅ **发信已通**：Resend key 已设、域名已 verified（3 条记录均 verified），测试信已成功发出（返回 `messageId`）。若收件箱没有，先查**垃圾箱**或 Resend 后台 Logs（状态 delivered/bounced）。
 - 🔐 **Resend key 轮换**：key 曾在聊天里贴出暴露，建议去 Resend 后台删旧建新 → `wrangler secret put RESEND_API_KEY` 覆盖；并清本机可能记录的命令历史。
-- ✅ **已移除影视播放与 CWD 评论**：`source/anime/`（播放/追番/历史页）、`tools/update-anime-source.py`、CWD 前端/主题文件及 Worker 中的代理/历史/弹幕接口均已删除；Butterfly 评论已设为 `use: []`。站点统计仍读取 `cwd-api`，与评论无关。**动漫文章（`source/_posts/anime/` 5 篇）与「动漫」分类保留**，与影视播放功能无关。
+- ✅ **已移除影视播放、CWD 评论与站点统计**：`source/anime/`（播放/追番/历史页）、`tools/update-anime-source.py`、CWD 前端/主题文件及 Worker 中的代理/历史/弹幕接口均已删除；Butterfly 评论已设为 `use: []`；站点统计脚本（`site-stats.js`、各工具页 `track.js`）已移除，不蒜子保持停用。**动漫文章（`source/_posts/anime/` 5 篇）与「动漫」分类保留**，与影视播放功能无关。
+- ✅ **CWD 线上服务已下线**（2026-12-10）：Worker `cwd-api`、Pages `cwd-admin` 及 `cwd-api`/`admin` 两个域名已删除；D1 库 `CWD_DB` 保留（与博客登录共用），仅保留 auth 所需 7 张表。**hls / ffzy 聚合站未动，仍在使用**。
 - ✅ **已修复的问题**（本地改动，待部署）：验证码过期时间格式、OAuth state 校验、锁定计数过期清零、重置密码路径漏检锁定、随机验证码改用 CSPRNG、D1 schema 漂移、CORS 分层、静态站安全响应头。
 - 🧪 **自测绕过邮件**：临时 `wrangler secret put DEV_MODE`（值 `true`）后接口回显 `dev_code`。
 - 📤 **部署**：博客静态站 **push 到 GitHub 后由 Cloudflare Pages 自动构建，无需手动构建/上传**。根目录 `npm run deploy` 只做本地构建，日常上线用不到。
