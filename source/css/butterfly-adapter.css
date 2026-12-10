@@ -56,9 +56,51 @@
   color: var(--primary-dark) !important;
 }
 
-/* 搜索按钮已移到菜单末尾：改掉原来作为首项时的左间距，与菜单项自然衔接 */
+/* 搜索按钮：移出菜单、靠右与登录按钮成组，做成与登录同款胶囊 */
 #nav #search-button {
-  padding: 0 0 0 4px !important;
+  order: 98;
+  margin-left: auto;
+  padding: 0 8px 0 0 !important;
+  white-space: nowrap;
+}
+#nav #search-button .site-page {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 14px !important;
+  background: rgba(var(--primary-rgb), 0.1) !important;
+  color: var(--primary) !important;
+  border: 1px solid rgba(var(--primary-rgb), 0.2) !important;
+  border-radius: var(--radius-full) !important;
+  font-size: 13px !important;
+  text-shadow: none !important;
+  transition: all 0.2s !important;
+}
+#nav #search-button .site-page:hover {
+  background: rgba(var(--primary-rgb), 0.18) !important;
+  border-color: rgba(var(--primary-rgb), 0.35) !important;
+  color: var(--primary) !important;
+}
+[data-theme="dark"] #nav #search-button .site-page {
+  background: rgba(var(--primary-rgb), 0.14) !important;
+  color: var(--primary-dark) !important;
+  border-color: rgba(var(--primary-rgb), 0.26) !important;
+}
+/* 移动端：搜索精简为圆形图标按钮，避免与登录一起挤出视口 */
+@media (max-width: 768px) {
+  #nav #search-button {
+    padding: 0 6px 0 0 !important;
+  }
+  #nav #search-button .site-page {
+    padding: 5px !important;
+    border-radius: 50% !important;
+  }
+  #nav #search-button .site-page span {
+    display: none !important;
+  }
+  #nav #search-button .site-page i {
+    margin: 0 !important;
+  }
 }
 
 /* ─────────────── 2. 导航下拉菜单 ─────────────── */
