@@ -34,26 +34,32 @@ mixin indexPostUI()
       background-size: 20px 20px;
       pointer-events: none;
     }
-    .post-bg-gradient .gd-cover-text {
+    .post-bg-gradient .gd-cover-art {
       position: absolute;
-      top: 50%;
-      left: 16px;
-      right: 16px;
-      transform: translateY(-50%);
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      overflow: hidden;
-      color: #fff;
-      font-size: 1.15rem;
-      font-weight: 700;
-      line-height: 1.5;
-      letter-spacing: 0.03em;
-      text-align: center;
-      text-shadow: 0 2px 12px rgba(20,50,90,0.35);
-      word-break: break-word;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       pointer-events: none;
     }
+    .post-bg-gradient .gd-cover-art svg {
+      width: 64%;
+      height: 64%;
+    }
+  -
+    const coverArts = [
+      '<svg viewBox="0 0 100 70"><ellipse cx="50" cy="35" rx="38" ry="13" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.2" transform="rotate(-25 50 35)"/><circle cx="50" cy="35" r="11" fill="rgba(255,255,255,.85)"/><circle cx="82" cy="22" r="3.5" fill="rgba(255,255,255,.7)"/></svg>',
+      '<svg viewBox="0 0 100 70"><ellipse cx="50" cy="35" rx="44" ry="14" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1"/><ellipse cx="50" cy="35" rx="38" ry="11" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.2" transform="rotate(-18 50 35)"/><circle cx="50" cy="35" r="14" fill="rgba(255,255,255,.8)"/></svg>',
+      '<svg viewBox="0 0 100 70"><polyline points="14,48 32,34 54,52 72,32 92,60 58,64 14,48" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1"/><circle cx="14" cy="48" r="2.6" fill="#fff"/><circle cx="32" cy="34" r="2" fill="#fff"/><circle cx="54" cy="52" r="3.2" fill="#fff"/><circle cx="72" cy="32" r="2" fill="#fff"/><circle cx="92" cy="60" r="2.6" fill="#fff"/><circle cx="58" cy="64" r="2" fill="#fff"/></svg>',
+      '<svg viewBox="0 0 100 70"><path d="M56 16a20 20 0 1 0 0 38 16 16 0 0 1 0-38z" fill="rgba(255,255,255,.85)"/><circle cx="80" cy="18" r="1.6" fill="rgba(255,255,255,.6)"/></svg>',
+      '<svg viewBox="0 0 100 70"><path d="M50 35 C50 25 62 25 62 35 C62 47 38 47 38 35 C38 19 66 19 66 35" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.2"/><circle cx="50" cy="35" r="4" fill="rgba(255,255,255,.9)"/></svg>',
+      '<svg viewBox="0 0 100 70"><line x1="22" y1="54" x2="62" y2="16" stroke="rgba(255,255,255,.55)" stroke-width="1.8" fill="none"/><line x1="30" y1="52" x2="54" y2="30" stroke="rgba(255,255,255,.3)" stroke-width="1" fill="none"/><circle cx="66" cy="14" r="5" fill="rgba(255,255,255,.9)"/></svg>',
+      '<svg viewBox="0 0 100 70"><circle cx="50" cy="35" r="22" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.2"/><ellipse cx="50" cy="35" rx="22" ry="8" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1"/><ellipse cx="50" cy="35" rx="8" ry="22" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1"/><line x1="28" y1="35" x2="72" y2="35" stroke="rgba(255,255,255,.4)" stroke-width="1"/></svg>',
+      '<svg viewBox="0 0 100 70"><circle cx="50" cy="35" r="5" fill="rgba(255,255,255,.85)"/><circle cx="50" cy="35" r="14" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.1"/><circle cx="50" cy="35" r="24" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/><circle cx="50" cy="35" r="34" fill="none" stroke="rgba(255,255,255,.2)" stroke-width=".9"/></svg>',
+      '<svg viewBox="0 0 100 70"><circle cx="50" cy="35" r="3.4" fill="#fff"/><circle cx="32" cy="17" r="1.8" fill="rgba(255,255,255,.7)"/><circle cx="69" cy="25" r="2.4" fill="rgba(255,255,255,.8)"/><circle cx="57" cy="53" r="2" fill="rgba(255,255,255,.7)"/><circle cx="27" cy="49" r="1.5" fill="rgba(255,255,255,.6)"/><circle cx="77" cy="51" r="1.6" fill="rgba(255,255,255,.6)"/><circle cx="45" cy="12" r="1.4" fill="rgba(255,255,255,.55)"/><circle cx="15" cy="35" r="1.7" fill="rgba(255,255,255,.6)"/><circle cx="87" cy="37" r="1.5" fill="rgba(255,255,255,.55)"/></svg>',
+      '<svg viewBox="0 0 100 70"><ellipse cx="50" cy="35" rx="38" ry="14" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.1" transform="rotate(-20 50 35)"/><circle cx="36" cy="40" r="12" fill="rgba(255,255,255,.85)"/><circle cx="66" cy="29" r="7" fill="rgba(255,255,255,.6)"/></svg>'
+    ]
+    const artHash = str => Array.from(str).reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7)
   - const indexLayout = theme.index_layout
   - const masonryLayoutClass = [6, 7].includes(indexLayout) ? 'masonry' : ''
   #recent-posts.recent-posts.nc(class=masonryLayoutClass)
@@ -77,7 +83,7 @@ mixin indexPostUI()
                 else
                   div.post-bg.post-bg-gradient(style=`background: ${postCover}`)
                     span.gd-dots
-                    span.gd-cover-text= title
+                    span.gd-cover-art!= coverArts[artHash(title) % coverArts.length]
           .recent-post-info(class=noCover)
             a.article-title(href=url_for(link) title=title)
               if globalPageType === 'home' && (article.top || article.sticky > 0)
