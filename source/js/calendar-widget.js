@@ -1,6 +1,6 @@
 /**
  * 日历侧边栏小组件
- * 使用 lunar-javascript 库获取农历、节气、节日等信息
+ * 使用 lunar-javascript 库获取农历、节日等信息（节气不在侧栏展示）
  */
 (function () {
     'use strict';
@@ -24,7 +24,6 @@
                 const lunar = solar.getLunar();
                 return {
                     lunarStr: `${lunar.getMonthInChinese()}${lunar.getDayInChinese()}`,
-                    jieQi: lunar.getJieQi(),
                     festivals: [...(lunar.getFestivals() || []), ...(solar.getFestivals() || [])]
                 };
             } catch (e) {
@@ -64,19 +63,13 @@
                     holidays.push({ name: holiday.getName(), diff: i });
                 }
 
-                // 农历节日
+                // 农历节日 / 公历节日（不展示节气）
                 info.festivals.forEach(f => {
                     if (!seen.has(f)) {
                         seen.add(f);
                         holidays.push({ name: f, diff: i });
                     }
                 });
-
-                // 节气
-                if (info.jieQi && !seen.has(info.jieQi)) {
-                    seen.add(info.jieQi);
-                    holidays.push({ name: info.jieQi, diff: i });
-                }
             }
 
             return holidays.sort((a, b) => a.diff - b.diff).slice(0, 5);
@@ -86,13 +79,8 @@
             const now = new Date();
             const info = this.getLunarInfo(now);
 
-            // 优先级：节假日 > 农历节日 > 节气
-            let holidayDesc = '';
-            if (info?.festivals?.[0]) {
-                holidayDesc = info.festivals[0];
-            } else if (info?.jieQi) {
-                holidayDesc = info.jieQi;
-            }
+            // 仅展示节日（法定节假日 / 农历节日 / 公历节日），不展示节气
+            const holidayDesc = info?.festivals?.[0] || '';
 
             const upcoming = this.getUpcomingHolidays(now);
 
