@@ -182,7 +182,7 @@ index_top_img_height: 66vh
 
 # 主页副标题
 subtitle:
-  enable: true
+  enable: false
   # 打字机效果
   effect: false
   # 自定义 typed.js
