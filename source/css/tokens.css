@@ -60,7 +60,9 @@
 
   /* ── 状态色 ── */
   --success: #4E9E7E;
+  --success-rgb: 78, 158, 126;
   --error: #D97070;
+  --error-rgb: 217, 112, 112;
   --warning: #DBA63F;
   --info: #3A6EA5;
 
