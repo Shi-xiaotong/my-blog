@@ -9,19 +9,20 @@
 # 主题颜色
 theme_color:
   enable: true
-  main: "#4DA3D9"
-  paginator: "#4DA3D9"
+  # 与 source/css/tokens.css 的 --primary / --text-secondary 保持一致
+  main: "#3A6EA5"
+  paginator: "#3A6EA5"
   button_hover: "#3B8CC4"
-  text_selection: "#4DA3D9"
-  link_color: "#4DA3D9"
-  meta_color: "#5C6478"
-  hr_color: "#4DA3D9"
+  text_selection: "#3A6EA5"
+  link_color: "#3A6EA5"
+  meta_color: "#5C6B7A"
+  hr_color: "#3A6EA5"
   code_foreground: "#D9587A"
   code_background: "rgba(77, 163, 217, .08)"
-  toc_color: "#4DA3D9"
-  blockquote_padding_color: "#4DA3D9"
-  blockquote_background_color: "rgba(77, 163, 217, 0.08)"
-  scrollbar_color: "#4DA3D9"
+  toc_color: "#3A6EA5"
+  blockquote_padding_color: "#3A6EA5"
+  blockquote_background_color: "#3A6EA5"
+  scrollbar_color: "#3A6EA5"
   meta_theme_color_light: "ffffff"
   meta_theme_color_dark: "#1C1E2A"
 
@@ -506,9 +507,10 @@ wordcount:
 
 # Busuanzi 统计网站的 PV / UV
 busuanzi:
-  site_uv: true
-  site_pv: true
-  page_pv: true
+  # 不蒜子接口长期 502，侧栏统计会卡在 spinner，统一关闭
+  site_uv: false
+  site_pv: false
+  page_pv: false
   # Some third-party providers look for different element IDs/classes.
   # Leave blank to keep the default busuanzi IDs (`busuanzi_value_*`).
   element_id:
@@ -1161,12 +1163,27 @@ inject:
     - <link rel="preload" href="/assets/fontawesome/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
     - <link rel="preload" href="/assets/fontawesome/webfonts/fa-regular-400.woff2" as="font" type="font/woff2" crossorigin>
     - <link rel="preload" href="/assets/fontawesome/webfonts/fa-brands-400.woff2" as="font" type="font/woff2" crossorigin>
+    # ↓ 原根目录 _config.butterfly.yml 覆盖项，已合并至此（单一配置源）
+    - <style>#page-header,#page-header::before,#footer,#footer::before{background:transparent!important}</style>
+    # 导航栏纯字标：水星引力（去 m），加粗微扩字距，深色沉稳
+    - <style>#blog-info .site-name{font-size:0}#blog-info .site-name::after{content:"水星引力";font-size:17px;font-weight:700;letter-spacing:.06em;color:var(--text-strong)}</style>
+    - <link rel="stylesheet" href="/css/music-player.css">
+    - <link rel="stylesheet" href="/css/site-auth.css">
+    - <link rel="stylesheet" href="/css/user-center.css">
+    - <link rel="stylesheet" href="/css/weather-page.css">
+    - <meta name="baidu-site-verification" content="codeva-ZY06XcFKmM" />
 
   bottom:
     # 侧边栏小组件懒加载 (日历+天气，按需加载)
     - <script src="/js/widget-loader.js"></script>
     # 看板娘开关
     - <script src="/js/live2d-toggle.js"></script>
+    # ↓ 原根目录 _config.butterfly.yml 覆盖项，已合并至此（单一配置源）
+    - <script src="/js/site-config.js"></script>
+    - <script src="/js/site-auth.js"></script>
+    - <script src="/js/music-player.js"></script>
+    - <script src="/js/user-center.js"></script>
+    - <script>document.addEventListener('click',function(e){var s=document.getElementById('sidebar-menus');if(!s||!s.classList.contains('open'))return;var l=e.target.closest('a');if(!l||!l.closest('#sidebar-menus'))return;if(l.closest('.site-page.group'))return;s.classList.remove('open');var m=document.getElementById('menu-mask');if(m)m.style.display='none'})</script>
 
 
 # CDN 设置

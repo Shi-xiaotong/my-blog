@@ -1,313 +1,226 @@
-# 水星引力 (233002.xyz) — AI Agent Development Guide
+# 水星引力（233002.xyz）· 维护指南
 
-## Project Overview
+本文件是仓库唯一的 Agent / 维护者入口。历史上有过 `AGENT.md`，内容已合并到这里并删除，避免两份说明互相打架。
 
-Hexo 7 + Butterfly 5.5.4 blog, deployed via Cloudflare Pages (auto-deploy on push to GitHub).
-Content: tech articles, anime recommendation/review posts (text only, no player), tools, games, plus hand-written life/science/recommendations posts.
+## 0. 文档索引
 
-**Tech stack:** Node.js 24, Python 3.11, Hexo, Stylus, Pug, Cloudflare Workers/Pages, R2.
+| 用途 | 文件 |
+|---|---|
+| 本文件：项目概览、服务、配置、构建、部署、写作规范 | `AGENTS.md` |
+| 自定义改动都在哪、升级时哪些不能丢 | `docs/CUSTOMIZATIONS.md` |
+| Butterfly 主题升级 SOP / 三方合并底座 | `docs/THEME_UPGRADE.md` |
+| 写稿速查（标签、格式、坑） | `docs/WRITING.md` |
 
-**Repo:** `github.com/Shi-xiaotong/my-blog` (master branch)
-
----
-
-## Git Workflow
-
-### Remote
-- Default: `https://github.com/Shi-xiaotong/my-blog.git`
-- When HTTPS is blocked (GFW): switch to `git@github.com:Shi-xiaotong/my-blog.git` (SSH), then switch back after push
-- **Always restore HTTPS after SSH push** — `git remote set-url origin https://github.com/Shi-xiaotong/my-blog.git`
-
-### Commit Rules
-- One commit per logical change (don't bundle unrelated fixes)
-- Commit message format: `type: description` (e.g. `fix:`, `feat:`, `chore:`)
-- **Commit before making changes** — the user workflow is: commit → make changes → preview → user approves "push" → push
-- Never push without user approval unless it's an urgent fix
-
-### Node.js
-
-`node` 路径随机器变化，**不要照抄路径**，先确认再执行：
-
-```
-for c in node nodejs; do command -v $c && $c -v; done
-```
-
-- **Windows**: `C:\Users\Administrator\AppData\Local\nvm\v24.16.0` (nvm-windows)，切换 `nvm use 24.16.0`，PATH 前置 `PATH="/c/nvm4w/nodejs:$PATH"`
-- **macOS (当前机器)**: 默认 shell 中 `node` 常不在 PATH。可用 `/Users/shixiaotong/.hermes/node/bin/node` (v22)，或 `~/.nvm/versions/node/v24.15.0/bin/node` (nvm，需先 `source ~/.zshrc`)
-- Build: `npm run build` (= `hexo generate && node _scripts/post-build.js`)
+> 配置只有一个真相源：`themes/butterfly/_config.yml`。根目录已不再保留 `_config.butterfly.yml`，所有 inject 与覆盖项都并入了主题内配置。
 
 ---
 
-## Build System
+## 1. 项目概览
 
-### `npm run build` pipeline
-1. `hexo generate` — generates static HTML from markdown
-2. `node _scripts/post-build.js` — CSS/JS bundling, HTML post-processing
-3. 媒体上传走 `hexo deploy`（hexo-cloudflare-r2-media，配置见 `_config.yml` 的 `r2_media` + `deploy: - type: r2-media`）。**只在本地手动执行，CI / Cloudflare Pages 不跑 deploy**
+- **站点**：Hexo **8.1.2** + Butterfly **5.7.3**，静态产物 `public/`，push 到 GitHub 后 Cloudflare Pages 自动构建。
+- **分支**：`main`；`origin` 的 fetch/push 均为 SSH：`git@github.com:Shi-xiaotong/my-blog.git`。
+- **主题**：以仓库内 `themes/butterfly/` 为准。npm 包 `hexo-theme-butterfly` 只用于锁文件/依赖升级提示，不参与实际渲染。
+- **Node**：本机默认 shell 里 `node` 常不在 PATH，不要照抄历史路径，先探测：
+  ```bash
+  for c in node nodejs; do command -v "$c" && "$c" -v; done
+  ```
+- **内容**：技术文章、动漫图文（纯文字，无播放器）、工具页、小游戏、生活/科学/推荐类手写文章。
 
-### Known Build Failures
+### 服务总览
 
-#### `post-build.js` TDZ Error (Node 24)
-- **Symptom:** `ReferenceError: Cannot access 'jsHash' before initialization`
-- **Cause:** `const jsBundleName = \`bundle.${jsHash}\`` uses `jsHash` before its `const` declaration on line 48
-- **Fix:** Change `const jsBundleName` to `let jsBundleName = 'bundle.js'` — assign real value after `jsHash` is computed
-- **File:** `_scripts/post-build.js` line 41
-
-#### `cwebp` Not Installed
-- **Symptom:** `[post-build] ⚠️ cwebp 未安装，跳过图片优化`
-- **Impact:** 静默降级：本机有 cwebp 时 `public/` 内相对引用的图会被转 WebP，CI / Cloudflare Pages 无 cwebp 则跳过，线上用原图。**此本地优化与 R2 托管的图无关**（见 Deployment → 媒体 R2 上传流程）。
-- **Fix:** `brew install libwebp` (macOS)；CI 需在构建前装 `webp`。注意 Cloudflare Pages 的构建命令在 CF 控制台配置，不在本仓库内，改不到就接受"线上无 WebP"这一事实。想让 R2 图也是 webp，得在放进 `source/_posts/<文章>/` 前自己转好。
-
----
-
-## Daily Content Pipeline (GitHub Actions) — 已移除
-
-自动出稿工作流已停用，相关 Python 脚本也已从仓库清理；博客不自动生成文章。
-所有内容均为手写，遵循下方写作规则即可。
+| 用途 | 服务 | 状态 |
+|---|---|---|
+| 博客静态站 | Hexo → Cloudflare Pages（`www` / 根域） | 在用 |
+| 认证 API | Cloudflare Workers `my-blog-auth`（`auth.233002.xyz`） | 在用 |
+| 用户库 | Cloudflare D1 `my-blog-auth` | 在用 |
+| 图片 | Cloudflare R2 `myblog`（`img.233002.xyz`） | 在用 |
+| AI / 位置 | Workers `ai-proxy` / `ip-api` | 在用 |
+| 直播 / 播放 | `hls` / `ffzy` / `player` 代理与播放器 | 在用，勿删 |
+| 邮件 / 评论 / 统计 / 影视播放 | Resend、CWD、site-stats、anime 播放器 | 已移除 |
 
 ---
 
-## Content Generation Rules
+## 2. 服务、认证与 DNS
 
-### Forbidden Words (AI cliché blacklist)
-Must not appear in generated content:
-```
-聚焦于, 旨在, 折射出, 上述动态, 与此同时,
-值得关注的是, 引发了广泛讨论, 综上所述, 值得一提的是,
-不可忽视的是, 标志着, 进一步加剧了, 后续进展值得持续跟踪
-```
+### 认证 Worker
 
-### Writing Style — 统一文风内核（所有文章类型通用）
+- 源码：`workers/src/index.js`；配置：`workers/wrangler.toml`；表结构：`workers/schema.sql`。
+- `wrangler.toml`：`name = "my-blog-auth"`，`main = "src/index.js"`，D1 绑定 `DB` → `my-blog-auth`。
+- 自定义域：`auth.233002.xyz` 是 **CNAME → `my-blog-auth.233002.workers.dev`**（已代理），不靠 wrangler 的 `routes/domains`。
+- Secrets：`GITHUB_CLIENT_ID/SECRET`、`GOOGLE_CLIENT_ID/SECRET`；OAuth 回调必须是：
+  - `https://auth.233002.xyz/api/auth/github/callback`
+  - `https://auth.233002.xyz/api/auth/google/callback`
 
-**任何 agent 写任何类型的文章，都必须先读这一节。这是「水星引力」的声音，不随文章类型改变。**
+**端点**
 
-- System prompt: "你是「水星引力」博客的博主"
-- First-person voice, conversational tone（第一人称、像跟朋友聊天）
-- At least one subjective expression per article ("我觉得"/"说实话"/"好家伙"/"坦白说"/"我的体会是")
-- Start directly, no preamble（开头不铺垫、不"随着…的发展"）
-- End casually, like chatting with a friend（结尾随意，像聊天收尾，不"综上所述"）
+- `POST /api/auth/login`（邮箱+密码）
+- `PUT /api/auth/password`（登录态设置/修改密码）
+- `GET /api/auth/me`、`POST /api/auth/logout`、`GET /api/auth/profile`、`POST /api/auth/unlink`、`DELETE /api/auth/account`
+- `GET /api/auth/github` + `/api/auth/github/callback`
+- `GET /api/auth/google` + `/api/auth/google/callback`
+- `GET /api/admin/users`（需 `X-Admin-Secret`）
 
-**文风四要素（保持风格一致的关键）：**
+**账号模型**：统一存 `anime_users`，邮箱唯一；纯 OAuth 用户 `password_hash` 可为空，登录后可在个人中心设置密码。`api_attempts` 对 login 失败 5 次锁 15 分钟。邮件验证码/找回密码已下线，相关表和 secrets 不再需要。
 
-1. **一个真实的人在做判断，不是在陈述事实。** 每件事都要带上"我为什么这么选"，而不是只写"我做了什么"。读者看的是取舍逻辑，不是改动清单。
-2. **短句为主，敢用口语。** 长句拆成短句；适当用"图什么呢？""于是就……""结果呢？"这类口语转折。避免书面腔和排比堆砌。
-3. **金句单独成段。** 每篇文章沉淀 2-4 句可独立引用的判断句，用 `>` 引用块单独成段，例如：
-   > 最简不是少做事，是把复杂度花在刀刃上。
-4. **诚实 > 完美。** 写踩坑、写走错的路、写"我一开始想错了"，比写一路顺风更有价值。禁用 AI 式的全知口吻和营销腔。
+### DNS（Cloudflare，`233002.xyz`）
 
-**章节组织通用原则：**
-- 用 `##` 分节，每节一个明确的认知点，标题口语化（"现实给我上了一课"而非"技术难点分析"）。
-- 关键结论用引用块或加粗单独强调。
-- 技术细节讲"为什么这么选"，配置代码能省则省。
-- `<!-- more -->` 放在第一节之后（主页卡片预览截断）。
+| 名称 | 类型 | 指向 | 用途 |
+|---|---|---|---|
+| `@` | CNAME（扁平化） | `my-blog-3fj.pages.dev` | 博客根域 |
+| `www` | CNAME | `my-blog-3fj.pages.dev` | 博客站 |
+| `ai` | CNAME | `ai-proxy.233002.workers.dev` | AI 工具后端 |
+| `auth` | CNAME | `my-blog-auth.233002.workers.dev` | 认证 API |
+| `hls` | CNAME | `hls-proxy.…workers.dev` | 直播源代理 |
+| `img` | R2 | bucket `myblog` | 图片 |
+| `ffzy` | Worker | `ffzy-proxy` | 聚合站代理，在用 |
+| `location` | Worker | `ip-api` | 天气组件位置 API |
+| `player` | CNAME | `anime-player.233002.workers.dev` | 播放器 |
+| `@` | TXT | `google-site-verification=JTqEC0k1y3zppBng3GYG0E4ZYimlunEGQpJ8-Xpcw04` | Google 站点验证 |
 
-**配图原则：**
-- 图放在 `https://img.233002.xyz/blog/<文章名>/` 下（R2，见 Deployment 上传流程），正文用 Markdown 图片引用。
-- 图片不进 git 仓库。
-- 优先用真实截图（效果对比、前后变化），比示意图可信。
-
-### Article Format (Daily News)
-
-```
-格式模板：
-# 标题（单 #，15-25字，有钩子，不用"X月X日热搜"这种通用标题）
-
-## 话题一（## 双井号）
-正文...
-
-<!-- more -->（第一段后插入，用于首页卡片预览）
-
-## 话题二
-正文...
-
-## 话题三
-正文...
-
----（结尾剪刀虚线，且只在文章结尾出现一次）
-
-互动结尾（"你们怎么看？"类问题）
-```
-
-### 严格规则（踩坑记录，不要违反）
-
-1. **`---` 分隔线只在文章结尾出现一次**，版权声明上方。不要在话题之间加 `---`，否则每个话题后面都会出现剪刀虚线样式，破坏阅读体验。
-
-2. **标题不要用"名词、名词、名词——今天热搜XX"的格式**。这是用户明确不喜欢的风格。标题应该聚焦一个核心话题，例如：
-   - ✅ `哈兰德身价破纪录，但世界杯公信力先破了`
-   - ❌ `台风登陆、医疗翻车、长辈模式劝退：今天热搜有点重`
-
-3. **`#` 标题用单井号，话题用 `##` 双井号**。AI 经常搞混，必须检查。
-
-4. **`<!-- more -->` 必须存在**，放在第一段之后。没有它，首页卡片不会显示预览。
-
-5. **description 字段**必须从正文中提取，不能包含 AI 思考过程、自检内容、格式指令等。
-
-6. **正文中不要出现任何 AI 思考痕迹**，包括：
-   - `*Topic N:*` 标记
-   - `Wait, constraint N says...`
-   - `Check tone per topic:`
-   - `Self-Correction/Refinement during thought:`
-   - `Let's draft carefully.`
-   - 禁用词检查列表、格式检查列表等
-
-7. **Font Awesome 用 `all.min.css`**（完整版），不要用 `fa-subset.min.css`（子集版缺少大部分图标）。
-
-8. **每篇文章必须有至少一句主观表达**："说实话"/"我觉得"/"好家伙"/"个人看法"。
-
-### Article Template: 复盘 / 叙事类（Retrospective）
-
-区别于上面的「每日资讯」模板。当文章主题是"记录一次折腾/重构/做减法的经历"时用这套结构。
-
-```
----
-title: 有钩子、口语化的标题（如"折腾一圈，我把博客改回了最简"）
-date: YYYY-MM-DD HH:mm:ss
-tags: ["相关标签"]
-categories:
-  - 技术        # 或 生活 / 动漫 / 科学 / 笔记
-description: 一句话概括文章的核心认知，不用 AI 腔
----
-
-> 一句定调金句（引用块，全文主旨）
-
-开篇：直接说这是份复盘/记录，交代背景，不铺垫。
-<!-- more -->
-
-## 一、起点：问题是怎么来的
-讲清楚最初的状态和为什么会变。
-
-## 二、第一轮：...
-## 三、第二轮：...
-按时间或逻辑分阶段，每节标题口语化、带一个小认知。
-
-## 最典型的取舍：...
-（可选）放一个最能体现主题的决策案例，写清"想法 → 现实 → 换思路 → 更好的结果"的转折。
-
-## 细节里的较真
-（可选）几个小问题的处理，体现质感。
-
-## 踩坑清单
-编号列出，每条"现象 + 原因 + 结论"。这段对读者价值最高，别省。
-
-## 结论
-回扣开篇金句，升华一句"我真正想明白的事"。
-
-*结尾斜体署名行，交代文章记录的时间和背景。*
-```
-
-**写作要点：**
-- 每节都要有"我"的判断，不是纯记录操作步骤。
-- 转折（`一开始我想…` → `结果…` → `后来想明白…`）是叙事的灵魂，务必保留。
-- 踩坑清单写具体（错误信息、命令、现象），别写空话。
-- 不写"首先/其次/最后"这种八股连接词，用口语过渡。
-
-**参考范文：** `source/_posts/tech/blog-subtraction-journey.md`（本规范的标杆文章，新 agent 写复盘类文章前先读它找语感）。
+百度站长验证通过主题 inject 的 `<meta name="baidu-site-verification" ...>` 提供。旧邮件 DNS（Resend/SPF/DKIM/DMARC/MX）与 CWD 相关记录均已清理或待控制台手动删除，不要恢复。
 
 ---
 
-## Deployment
+## 3. Git、Node 与构建
+
+### Git 约定
+
+- `origin` 已经是 SSH，**不要再切回 HTTPS**（历史上 HTTPS 常被代理干扰）。
+- 一个逻辑改动一个提交，消息用 `type: description`。
+- 默认**不主动 push**；除非用户明确要求或紧急修复。
+- 主题升级基线是孤立分支 `theme-base/5.5.4` 与 `theme-base/5.7.3`，推送方式见 `docs/THEME_UPGRADE.md`。
+
+### 构建
+
+```bash
+npm run build      # hexo generate && node _scripts/post-build.js
+npm run clean      # hexo clean（改 Stylus 后必做，避免缓存不生效）
+npm run server     # 本地预览
+```
+
+`_scripts/post-build.js` 负责：CSS/JS 打包成 `public/assets/bundle.HASH.css|js` 并去重、生成 `_headers`、图片 WebP 优化、清理 `search.xml`、给工具页补 description。注意 `site-auth.js/user-center.js` 等会被替换成 bundle 路径，grep 独立文件名会误判“没加载”。
+
+本机有 `cwebp` 时会额外生成 WebP；Cloudflare Pages 没有该工具时会静默跳过，线上用原图，不影响构建。
+
+`_scripts/clean-search.js` 由 post-build 调用；`scripts/r2-upload.js` 是手动传图工具。一次性脚本和已停用的自动出稿流水线已删除。
+
+---
+
+## 4. 自定义内容在哪里
+
+Hexo 的限制决定了不可能把所有定制物理挪到一个目录：页面模板必须在主题的 `layout/`，Stylus 编译链必须在主题的 `source/`。所以采取的是**“文件各归其位 + 文档集中索引”**：
+
+- **主题内必留**：渐变封面 `indexPostUI.pug`、导航 `nav.pug`、页头 `header/index.pug`、新增页面 Pug（bookmarks/calendar/weather/links）、widget Pug、`_layout/*.styl`、`_page/*.styl`。
+- **站点 `source/`**：全站 CSS（`tokens/ui/theme-skin/butterfly-adapter/custom`）、认证/日历/天气/书签/数独 JS、Font Awesome 与自托管 libs、live2d 资源、tools/games/emotion 页面。
+- **配置**：所有生效配置与 inject 均在 `themes/butterfly/_config.yml`；根 `_config.yml` 只放 Hexo 自身设置。
+- **服务端**：`workers/`；**构建脚本**：`_scripts/`；**手动工具**：`scripts/r2-upload.js`。
+
+改颜色只动 `source/css/tokens.css` 的 `--primary`，主题编译色已在 `_config.yml` 的 `theme_color` 同步为 `#3A6EA5`。完整清单见 `docs/CUSTOMIZATIONS.md`；升级主题时按 `docs/THEME_UPGRADE.md` 走三方合并。
+
+---
+
+## 5. 部署与图片
 
 ### Cloudflare Pages
-- Auto-deploys on every push to master branch
-- Build command: `npm run build`
-- Output directory: `public/`
-- No manual deploy needed — just push to GitHub
 
-### Workers
-- `workers/src/index.js` — auth Worker (邮箱密码登录、GitHub/Google OAuth、个人资料)
-- Deploy from `workers/`: `npx wrangler deploy`（与 Pages 分开）
-- `npm run deploy` at repo root only builds static files; Pages deploys on git push.
+- push 到 `main` 自动构建，构建命令 `npm run build`，输出 `public/`。
+- `npm run deploy` 只是本地构建，不是上线命令。
+- Worker 独立：`cd workers && npx wrangler deploy`，与 Pages 构建无关。
 
-### 媒体 / 图片：R2 上传完整流程（图片不进 git）
+### R2 图片（图片不进 git）
 
-**原则**：原图不提交 git（否则仓库膨胀）。本地 压缩 + 转 WebP → 上传 R2，原图留在仓库外（如 `~/Pictures`、U 盘）。仓库只存 markdown 对 `https://img.233002.xyz/...` 的 URL 引用。
+Bucket `myblog`，对外 `https://img.233002.xyz`，文章图对象键 `blog/<文件名>.webp`（扁平），其他资源 `assets/<文件名>.webp`。
 
-**R2 存储结构**
-- Bucket：`myblog`；对外域名：`https://img.233002.xyz`
-- 博客图对象键：`blog/<文件名>.webp`（扁平，无分类/日期层级）
-- 其它资源（头像/logo/bgm）：`assets/<文件名>.webp`
-
-**前置条件（一次性）**
-- `.env` 含 `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` / `R2_ENDPOINT` / `R2_BUCKET` / `R2_PUBLIC_URL`（已 gitignore，凭证当前可用）。
-- 转码工具其三选一：`cwebp`（最佳）、ImageMagick `magick`、node `sharp`（本机均已具备）。
-- 运行环境：`node` 不在默认 PATH，先 `export PATH="$HOME/.hermes/node/bin:$PATH"`（或 `source ~/.zshrc` 启用 nvm）。
-
-**端到端步骤**
-1. 原图放仓库外目录，按「文章前缀 + 序号」改名避免撞名：如 `jinan-daming-lake-1.jpg`、`nvidia-drop-1.png`（**务必加前缀**，key 扁平、同名会覆盖）。
-2. 运行脚本（自动压缩转 webp + 上传 + 打印 URL）：
+1. 原图放仓库外，按“文章前缀+序号”改名，如 `jinan-daming-lake-1.jpg`。
+2. 先 `source .env`（凭证字段见 `.env.example`），再执行：
    ```bash
    node scripts/r2-upload.js ~/Pictures/jinan/jinan-daming-lake-1.jpg
-   node scripts/r2-upload.js --dir ~/Pictures/jinan        # 整目录批量
-   node scripts/r2-upload.js --prefix assets 头像.webp      # 头像/logo 等非 blog 资源
-   node scripts/r2-upload.js --q 75 大图.png                # 降质换更小体积(默认 q=82)
+   node scripts/r2-upload.js --dir ~/Pictures/jinan
+   node scripts/r2-upload.js --prefix assets 头像.webp
+   node scripts/r2-upload.js --q 75 大图.png
    ```
-3. 复制终端打印的 `https://img.233002.xyz/blog/jinan-daming-lake-1.webp`。
-4. 粘进文章（**直接写绝对 URL**，不要相对路径）：
-   ```md
-   ![护城河](https://img.233002.xyz/blog/jinan-daming-lake-1.webp)
-   ```
-5. 验证：`curl -I https://img.233002.xyz/blog/jinan-daming-lake-1.webp` 应返回 `200`。
+3. 正文直接写绝对 URL：`![说明](https://img.233002.xyz/blog/jinan-daming-lake-1.webp)`。
+4. `curl -I` 确认 200。转换优先级 `cwebp` → ImageMagick → sharp；临时文件只落 `/tmp`。
 
-**脚本行为**
-- 转换优先级 `cwebp` → `ImageMagick` → `sharp`；临时 webp 只落在 `/tmp`，上传后自动清理，**不写入仓库、不碰 git**。
-- 上传 key = `<prefix>/<原文件名去扩展名>.webp`（默认 prefix=`blog`）；已存在则覆盖（可用于重传更新）。
-- 终端显示压缩比（如 `原 3KB → webp 1KB (省 66%)`）。
-
-**排错**
-- `❌ 缺少 R2 凭证`：没 `source .env` 或 `.env` 缺字段 → 先 `source .env`，或去 CF 面板 → R2 → myblog → 管理 R2 API 令牌 重发。
-- `node: 未找到命令`：没把 node 加进 PATH（见前置条件）。
-- 转换失败（无可用工具）：`brew install libwebp`（cwebp）或 `brew install imagemagick`，或 `npm i sharp`。
-- 上传成功但页面 404：文章 URL 文件名是否与上传 key 完全一致（含前缀 `blog/`）；用 `curl -I` 核对。
-
-**不推荐 / 历史路径**
-- `hexo-cloudflare-r2-media` 插件（`npx hexo deploy`）也能传图，但要求图放 `source/_posts/<文章>/` 且会随 git 提交，与"图片不进 git"冲突，不作默认。
-- 存量 webp 多为早年 `r2.js`（已删）手动上传，不属于任何当前自动化、也无本地备份——R2 对象误删即永久丢失，原图请自己留底。
+旧的 `hexo-cloudflare-r2-media` 插件配置仍保留在根 `_config.yml` 兼容存量，但**不作为默认上传方式**。
 
 ---
 
-## Common Pitfalls
+## 6. 写作规范
 
-- **CF 构建静默失败**：`post-build.js` / `hexo generate` 出错时，Cloudflare Pages 只报构建错误、旧站仍在。查 CF Pages 控制台构建日志。
-- **GFW 挡 GitHub HTTPS**：改 SSH（`git@github.com:Shi-xiaotong/my-blog.git`），推完务必还原 HTTPS。
-- **Windows CRLF 警告**：无害，仅提示。
-- **Emotion/OwO**：新表情放 `source/emotion/`，跑 `node source/emotion/generate-owo.cjs` 重生成。
-- **Font Awesome v7**：本地子集 `source/assets/fontawesome/css/fa-subset.min.css`，用 `inject.head` 预加载。
-- **图片 / 后缀坑**：见 Deployment → 媒体 R2 上传流程；改 `.png/.jpg`→`.webp` 前先 `curl -I` 确认目标 webp 存在（同目录 `blog-feature-*` 仅 png 可达，别误改）。
-- **TDZ**：见 Build System → Known Build Failures。
+无论哪个 agent 写什么文章，先读这一节和 `docs/WRITING.md`。
+
+**禁用词**（不得出现）：`聚焦于、旨在、折射出、上述动态、与此同时、值得关注的是、引发了广泛讨论、综上所述、值得一提的是、不可忽视的是、标志着、进一步加剧了、后续进展值得持续跟踪`。
+
+**声音**：第一人称、像跟朋友聊天；每篇至少一句主观表达（“我觉得”“说实话”“坦白说”）；开头直接切入，结尾随意收住；诚实写踩坑，不写全知口吻。
+
+**四要素**：
+
+1. 写“我为什么这么选”，不是只列“我做了什么”。
+2. 短句为主，敢用口语转折。
+3. 金句单独成段，用 `>` 引用块；每篇 2–4 句。
+4. 诚实 > 完美，写清走错的路。
+
+**格式硬规则**：
+
+- 标题单 `#`，话题 `##`；`<!-- more -->` 放第一节之后。
+- `---` 剪刀分隔线只在文章结尾出现一次，话题之间不要加。
+- `description` 从正文提炼，不能混入自检/格式指令。
+- 正文不要出现任何 AI 思考痕迹（如 `*Topic N:*`、`Self-Correction` 之类）。
+- Font Awesome 用 `all.min.css`，不要用已删除的子集版。
+- 配图用 R2 绝对 URL，图不进 git；优先真实截图。
+
+**复盘类参考范文**：`source/_posts/tech/blog-subtraction-journey.md`。写“折腾/重构/做减法”类文章前先读它找语感。
 
 ---
 
-## File Structure Quick Reference
+## 7. 文件结构速查
 
-```
+```text
 my-blog/
+├── AGENTS.md                 # 本文件，唯一入口
+├── docs/
+│   ├── CUSTOMIZATIONS.md     # 自定义改动索引
+│   ├── THEME_UPGRADE.md      # 主题升级 SOP
+│   └── WRITING.md            # 写稿速查
+├── _config.yml               # Hexo 自身配置
 ├── _scripts/
-│   ├── post-build.js          # 构建后处理：CSS/JS 打包、_headers、图片 WebP
-│   └── clean-search.js        # 搜索索引清理
+│   ├── post-build.js         # 构建后处理
+│   ├── clean-search.js       # 搜索索引清理（post-build 调用）
+│   └── theme-upgrade.sh      # 主题三方合并升级脚本
+├── scripts/r2-upload.js      # 手动压缩转 WebP 并上传 R2
 ├── source/
-│   ├── _posts/                # 手写文章（anime[纯文字]/tech/life/science/games/recommendations）
-│   ├── tools/                 # 工具页（独立 HTML）
-│   ├── games/                 # 小游戏页
-│   └── emotion/               # 表情资源
-├── workers/
-│   ├── src/index.js           # 认证 Worker（登录/OAuth/资料）
-│   ├── schema.sql             # D1 schema
-│   └── wrangler.toml          # Worker 配置
-├── .github/workflows/
-│   └── daily-news.yml         # 已禁用（if: false）
-├── _config.yml                # Hexo 配置
-├── themes/butterfly/          # 主题（评论已关闭）
-└── AGENTS.md                  # ← This file
+│   ├── _posts/               # 文章（anime 为纯文字）
+│   ├── css/ js/              # 站点级定制样式与脚本
+│   ├── tools/ games/         # 独立 HTML 页面
+│   ├── emotion/ live2d/      # 表情与看板娘资源
+│   └── about/ bookmarks/ calendar/ weather/ links/ user/
+├── themes/butterfly/         # 本地主题（唯一生效配置在 _config.yml）
+├── workers/                  # 认证 Worker + D1 schema
+└── scaffolds/                # hexo new 模板
 ```
 
 ---
 
-## Manual Post Templates (scaffolds/)
+## 8. 常用命令与排错
 
-手写稿（生活 / 游戏 / 历史 / 科学 / 推荐 / 部分技术）用 Hexo 原生 `scaffolds/` 起步，**只填内容、不操心排版**：
+```bash
+# Worker（先确认 node 在 PATH）
+cd workers
+npx wrangler secret list --name my-blog-auth
+npx wrangler tail --name my-blog-auth
+npx wrangler deploy
 
-- `hexo new post "标题"` —— 通用默认（`scaffolds/post.md`）
-- `hexo new review "书名/片名/游戏名"` —— 书 / 影 / 游评（`scaffolds/review.md`）
-- `hexo new essay "主题"` —— 历史 / 科普 / 随笔（`scaffolds/essay.md`）
+# 未推送提交
+git --no-pager log --oneline origin/main..HEAD
 
-富标签（note / label / hide / timeline / tabs / blockquote）、禁用手写 `---` 结尾（变剪刀）、必带 `<!-- more -->`、用 `##` 分节出目录等规则，见 **`docs/WRITING.md`**（写稿前先读）。
+# 博客
+npm run clean && npm run build
+```
+
+- **CF 构建“成功但站点没变”**：查 Cloudflare Pages 构建日志；Pages 只在 push 后构建，本地 build 不会上线。
+- **样式改了不生效**：先 `npm run clean` 再 build，Stylus 有缓存。
+- **HTTPS 被墙**：origin 已是 SSH；若临时换回过，记得改回 SSH。
+- **Windows CRLF 警告**：无害；主题升级脚本会归一化换行。
+- **图片 404**：核对 R2 对象键与文章 URL 是否完全一致（含 `blog/` 前缀），用 `curl -I` 查。
+- **主题升级**：按 `docs/THEME_UPGRADE.md` 先 dry-run 再 apply，出问题用 `pre-theme-<版本>` tag 回退。

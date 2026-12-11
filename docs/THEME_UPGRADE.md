@@ -37,7 +37,7 @@
 
 | 文件 | 改动量 | 定制内容 |
 |---|---|---|
-| `_config.yml` | +518/-428 | 大量配置改动。**重要：真正生效的主配置就是这份主题内 `_config.yml`（含全部 inject head/bottom），根目录 `_config.butterfly.yml` 只是补充少量覆盖项，二者是合并关系。升级时这份必须手动 diff，切勿整份覆盖。** |
+| `_config.yml` | 大量 | 唯一生效配置。全部 inject、主题色、busuanzi、自托管 CDN 覆盖都在这里；根目录 `_config.butterfly.yml` 已删除。升级时这份必须手动 diff，切勿整份覆盖。 |
 | `layout/includes/mixins/indexPostUI.pug` | +69/-3 | 10 种天体 SVG 渐变封面分支（A 类最大硬骨头，保留在主题） |
 | `layout/includes/third-party/comments/index.pug` | +44/-43 | 精简评论系统 + `comments.use.length` 判空（bug 修复，新版若已修可丢弃） |
 | `layout/includes/header/nav.pug` | +3/-6 | 搜索按钮右移 + 胶囊化（登录栏已外置到 JS） |
@@ -129,7 +129,7 @@ git push origin main
 
 ### 配置增量（必做）
 
-对比官方新版 `_config.yml` 与基线，把**新增的配置项**手工补进根目录 `_config.butterfly.yml`（不补则新功能不生效）。脚本会在报告末尾列出官方配置 diff 供参考。
+对比官方新版 `_config.yml` 与基线，把**新增的配置项**手工补进主题内 `themes/butterfly/_config.yml`（不补则新功能不生效）。脚本会在报告末尾列出官方配置 diff 供参考。
 
 ---
 
@@ -147,7 +147,7 @@ git push origin main
 
 **Hexo 是「主题 source 优先」**：同名文件（`source/xxx` 与 `themes/butterfly/source/xxx`）同时存在时，`public/` 里用的是**主题**那份。所以"把文件挪到站点、靠同名覆盖"的做法无效，正确姿势是**主题删除 + 站点提供**。
 
-**配置方面**：真正生效的是**主题内 `_config.yml`**（inject head/bottom 全在里面）；根目录 `_config.butterfly.yml` 只补充少量覆盖项，二者是合并关系。别以为改根配置就一定生效——改完以构建产物为准验证。
+**配置方面**：唯一生效的是**主题内 `_config.yml`**（inject head/bottom、主题色、统计开关全在里面）；根目录 `_config.butterfly.yml` 已删除，其覆盖项已并入主题配置。改完以构建产物为准验证。
 
 ### 本轮解耦动作（均已构建 + 浏览器实测通过）
 

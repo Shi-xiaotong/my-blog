@@ -11,7 +11,7 @@
 #   bash _scripts/theme-upgrade.sh 5.7.3 --dry-run
 #   bash _scripts/theme-upgrade.sh 5.7.3 --apply
 #
-# 原理见根目录 THEME_UPGRADE.md。
+# 原理见 docs/THEME_UPGRADE.md。
 
 set -euo pipefail
 
@@ -50,7 +50,7 @@ fi
 
 BASE_BRANCHES=$(git branch --list 'theme-base/*' --format='%(refname:short)')
 if [[ -z "$BASE_BRANCHES" ]]; then
-  echo "错误：找不到基线分支 theme-base/*，请先按 THEME_UPGRADE.md 建立基线。" >&2
+  echo "错误：找不到基线分支 theme-base/*，请先按 docs/THEME_UPGRADE.md 建立基线。" >&2
   exit 1
 fi
 # 取版本号最大的基线分支作为 base
@@ -205,7 +205,7 @@ if [[ -s "$TMP/conflicts" ]]; then
   echo "--- ⚠️  需要人工处理的冲突文件 ---"
   cat "$TMP/conflicts" | sed 's/^/  /'
   echo
-  echo "冲突文件已用 <<<<<<< ======= >>>>>>> 标记，请人工编辑 MERGED_DIR 或按 THEME_UPGRADE.md 逐项决策。"
+  echo "冲突文件已用 <<<<<<< ======= >>>>>>> 标记，请人工编辑 MERGED_DIR 或按 docs/THEME_UPGRADE.md 逐项决策。"
 fi
 
 if [[ -s "$TMP/added" ]]; then
@@ -215,7 +215,7 @@ if [[ -s "$TMP/added" ]]; then
 fi
 
 if [[ -s "$TMP/config.diff" ]]; then
-  echo "--- 官方 _config.yml 增量（考虑补进根目录 _config.butterfly.yml） ---"
+  echo "--- 官方 _config.yml 增量（考虑补进主题内 _config.yml） ---"
   head -40 "$TMP/config.diff" | sed 's/^/  /'
   echo
 fi
