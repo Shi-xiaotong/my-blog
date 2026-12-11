@@ -195,8 +195,7 @@
             detail.innerHTML = `
                 <div class="detail-header">
                     <div class="detail-lunar-date">${lunar.getMonthInChinese()}月${lunar.getDayInChinese()}</div>
-                    <div class="detail-ganzhi">${lunar.getYearInGanZhi()}年 ${lunar.getMonthInGanZhi()}月 ${lunar.getDayInGanZhi()}日</div>
-                    <div class="detail-shengxiao">${lunar.getYearShengXiao()}</div>
+                    <div class="detail-ganzhi">${lunar.getYearInGanZhi()}年 · ${lunar.getYearShengXiao()}　${lunar.getMonthInGanZhi()}月 ${lunar.getDayInGanZhi()}日</div>
                 </div>
                 <div class="detail-info">
                     <div class="detail-row"><span class="detail-label">星期:</span><span class="detail-value">${WEEKDAYS[solar.getWeek()]}</span></div>
