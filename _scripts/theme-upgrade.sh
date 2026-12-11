@@ -3,13 +3,13 @@
 # 用三方合并把官方新版合入你的定制版，自动保留你的改动，只报真正冲突的地方。
 #
 # 用法:
-#   bash scripts/theme-upgrade.sh <目标版本> --dry-run   # 生成冲突报告，不改文件
-#   bash scripts/theme-upgrade.sh <目标版本> --apply     # 实际写入 themes/butterfly
-#   bash scripts/theme-upgrade.sh --list                  # 列出可用的基线分支
+#   bash _scripts/theme-upgrade.sh <目标版本> --dry-run   # 生成冲突报告，不改文件
+#   bash _scripts/theme-upgrade.sh <目标版本> --apply     # 实际写入 themes/butterfly
+#   bash _scripts/theme-upgrade.sh --list                  # 列出可用的基线分支
 #
 # 示例:
-#   bash scripts/theme-upgrade.sh 5.7.3 --dry-run
-#   bash scripts/theme-upgrade.sh 5.7.3 --apply
+#   bash _scripts/theme-upgrade.sh 5.7.3 --dry-run
+#   bash _scripts/theme-upgrade.sh 5.7.3 --apply
 #
 # 原理见根目录 THEME_UPGRADE.md。
 
@@ -224,7 +224,7 @@ if [[ "$MODE" == "--dry-run" ]]; then
   echo "=========================================================="
   echo "DRY-RUN 完成，未修改任何文件。"
   echo "合并结果临时目录: $MERGED_DIR （退出后被清理）"
-  echo "确认无误后运行: bash scripts/theme-upgrade.sh $TARGET --apply"
+  echo "确认无误后运行: bash _scripts/theme-upgrade.sh $TARGET --apply"
   exit 0
 fi
 

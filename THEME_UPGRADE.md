@@ -79,7 +79,7 @@
 
 - [x] 基线分支 `theme-base/5.5.4` 已建立并推送到远程（216 个纯净文件）
 - [x] 本清单已生成
-- [x] 升级脚本 `scripts/theme-upgrade.sh` 已写好并通过 5.7.3 全流程验证
+- [x] 升级脚本 `_scripts/theme-upgrade.sh` 已写好并通过 5.7.3 全流程验证
 
 **实测验证结果**（对 5.7.3 的 dry-run + apply 演练，事后已回退，未改动线上主题）：
 
@@ -100,10 +100,10 @@ git tag pre-theme-<目标版本> main          # 例：pre-theme-5.7.3
 git switch -c upgrade/theme-<目标版本>
 
 # 3. 跑升级脚本（dry-run 先看冲突报告）
-bash scripts/theme-upgrade.sh 5.7.3 --dry-run
+bash _scripts/theme-upgrade.sh 5.7.3 --dry-run
 
 # 4. 确认报告无致命冲突后，正式执行
-bash scripts/theme-upgrade.sh 5.7.3 --apply
+bash _scripts/theme-upgrade.sh 5.7.3 --apply
 
 # 5. 按报告处理冲突文件（<<<<<<< 处人工决策）
 # 6. 构建验证
