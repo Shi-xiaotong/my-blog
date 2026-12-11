@@ -23,7 +23,10 @@
 ## 二、定制改动清单（相对纯净 5.5.4）
 
 统计口径：`git diff --name-status theme-base/5.5.4 main -- themes/butterfly`
-合计 **21 修改 / 21 新增 / 4 删除**，约 11,800 行新增、500 行删除。
+
+**解耦前** 21 修改 / 21 新增 / 4 删除；**解耦后**已降为 **19 修改 / 14 新增 / 4 删除**（天气 CSS、6 个功能 JS 迁出主题到站点 `source/`，`head.pug`、`additional-js.pug` 完全回归官方基线）。
+
+> 2026-12-11 已做一轮"站点层解耦"：能外置的资源全部移到博客根 `source/`，主题内只保留必须在的骨架改动和新增 Pug 模板。详见文末「五、站点层解耦」。
 
 ### ⚠️ 高冲突风险：官方若也改了这些文件，需人工比对
 
@@ -31,18 +34,18 @@
 
 | 文件 | 改动量 | 定制内容 |
 |---|---|---|
-| `_config.yml` | +518/-428 | 大量配置改动（含 brand/subtitle 等）。**注意：主配置已外置到根目录 `_config.butterfly.yml`，升级后你的外置配置仍优先生效；但主题内这份也别直接被覆盖，先 diff。** |
-| `layout/includes/mixins/indexPostUI.pug` | +69/-3 | 10 种天体 SVG 渐变封面分支 |
-| `layout/includes/third-party/comments/index.pug` | +44/-43 | 移除 CWD 评论、精简评论系统 |
-| `layout/includes/header/nav.pug` | +10/-6 | 搜索按钮右移 + 胶囊化 |
-| `scripts/helpers/inject_head_js.js` | +9/-5 | 修复 localStorage key 冲突（tools 用 tool-theme） |
-| `layout/includes/page/404.pug` | +7/-8 | 友链模板、工具箱样式、anime CDN |
-| `layout/includes/third-party/subtitle.pug` | +15/-2 | 打字机副标题相关（现已通过配置关闭，但文件被改过） |
+| `_config.yml` | +518/-428 | 大量配置改动。**重要：真正生效的主配置就是这份主题内 `_config.yml`（含全部 inject head/bottom），根目录 `_config.butterfly.yml` 只是补充少量覆盖项，二者是合并关系。升级时这份必须手动 diff，切勿整份覆盖。** |
+| `layout/includes/mixins/indexPostUI.pug` | +69/-3 | 10 种天体 SVG 渐变封面分支（A 类最大硬骨头，保留在主题） |
+| `layout/includes/third-party/comments/index.pug` | +44/-43 | 精简评论系统 + `comments.use.length` 判空（bug 修复，新版若已修可丢弃） |
+| `layout/includes/header/nav.pug` | +3/-6 | 搜索按钮右移 + 胶囊化（登录栏已外置到 JS） |
+| `scripts/helpers/inject_head_js.js` | +9/-5 | localStorage try/catch 修复（bug 修复，新版若已修可丢弃） |
+| `layout/includes/page/404.pug` | +7/-8 | 纯 CSS 404 |
+| `layout/includes/third-party/subtitle.pug` | +15/-2 | 打字机副标题相关（已通过配置关闭，可丢弃） |
 | `layout/includes/header/index.pug` | +1 | 首页英文副名 wordmark |
-| `layout/includes/head.pug` | +4 | 天气页注入 |
-| `layout/includes/rightside.pug` | +2 | 书签页毛玻璃、自研应用置顶 |
-| `layout/includes/widget/index.pug` | +2 | 日历/天气 widget 注册 |
-| `layout/includes/additional-js.pug` | +3 | Live2D 本地化 |
+| `layout/includes/rightside.pug` | +2 | 看板娘开关按钮（死按钮，live2d 未启用，影响极小） |
+| `layout/includes/widget/index.pug` | +2 | 日历/天气 widget 注册（依赖主题内新增 Pug，保留） |
+| ~~`layout/includes/head.pug`~~ | — | ✅ 已回归官方基线：天气 CSS 移到站点 `source/css/weather-page.css` + inject |
+| ~~`layout/includes/additional-js.pug`~~ | — | ✅ 已回归官方基线：live2d 加载逻辑删除（站点 `live2d-toggle.js` 方案仍在） |
 | `layout/page.pug` / `post.pug` / `shuoshuo.pug` | 各 ±1 | 移除影视/CWD 相关 |
 | `languages/zh-CN.yml` / `en.yml` | +3/-1 / +1 | 日历、天气文案 |
 | `source/js/main.js` | ±1 | 友链评论、parent.matches 报错修复 |
@@ -55,10 +58,14 @@
 
 - **页面模板**：`bookmarks-page.pug`、`calendar-page.pug`、`links-page.pug`、`weather-page.pug`
 - **Widget**：`card_calendar.pug`、`card_weather.pug`、`third-party/live2d.pug`
-- **CSS**：`_layout/calendar.styl`、`_layout/weather.styl`、`_page/calendar-page.styl`、`_page/weather-page.styl`、`weather-page.css`
-- **JS**：`calendar-page.js`、`calendar-widget.js`、`lunar.js`（万年历核心，8538 行）、`weather-page.js`、`weather-store.js`、`weather-widget.js`
-- **favicon**：`favicon-32/48/64.png`
-- **.github/**：FUNDING、ISSUE_TEMPLATE、workflows（这些其实官方也有，但不影响站点渲染）
+- **CSS（必须留主题）**：`_layout/calendar.styl`、`_layout/weather.styl`、`_page/calendar-page.styl`、`_page/weather-page.styl` —— 这些是主题 Stylus 编译链的一部分（被 `index.styl` 的通配 `@import` 引入），移到站点不会编译
+- **favicon**：`favicon-32/48/64.png`（无引用，可忽略）
+- **.github/**：FUNDING、ISSUE_TEMPLATE、workflows（官方也有，不影响渲染）
+
+**已迁出主题 → 站点 `source/`（升级时主题侧不再有这些文件）：**
+
+- **CSS**：`weather-page.css`（站点 `source/css/weather-page.css`，经 inject 引入）
+- **JS**：`lunar.js`（8538 行万年历核心）、`calendar-page.js`、`calendar-widget.js`、`weather-page.js`、`weather-store.js`、`weather-widget.js` —— 全部在站点 `source/js/`，页面用 `/js/xxx.js` 绝对路径引用，主题删掉后由站点提供，浏览器实测日历/天气页正常
 
 ### 🗑️ 你删除的官方文件（升级后确认是否被官方重新引入）
 
@@ -124,6 +131,34 @@ git push origin main
 
 ## 四、日常降低冲突的习惯
 
-1. 新定制优先写进根目录 `_config.butterfly.yml` 的 `inject.head/bottom`，或放博客根 `source/`（Hexo 会与主题 source 合并，且不参与主题升级），少改主题内部文件。
+1. 新定制的 JS/CSS/图片放博客根 `source/`（不参与主题升级）；注入脚本/样式写进**主题内 `_config.yml`** 的 `inject.head/bottom`（这份才是生效主配置）。**注意：Hexo 是「主题 source 优先」——同名文件主题会盖过站点。所以往站点放资源时，务必确认主题里没有同名文件，否则不生效。**
 2. 每次定制单独小提交，写清改了哪个文件哪一块——这些提交信息就是活的改动清单（本清单的"定制内容"列即来源于此）。
-3. 主题 `_config.yml`、`package.json` 尽量不动。
+3. 主题 `package.json` 尽量不动；`_config.yml` 已是定制主配置，改动时写清增量。
+
+---
+
+## 五、站点层解耦（2026-12-11 完成）
+
+### 一个必须记住的事实
+
+**Hexo 是「主题 source 优先」**：同名文件（`source/xxx` 与 `themes/butterfly/source/xxx`）同时存在时，`public/` 里用的是**主题**那份。所以"把文件挪到站点、靠同名覆盖"的做法无效，正确姿势是**主题删除 + 站点提供**。
+
+**配置方面**：真正生效的是**主题内 `_config.yml`**（inject head/bottom 全在里面）；根目录 `_config.butterfly.yml` 只补充少量覆盖项，二者是合并关系。别以为改根配置就一定生效——改完以构建产物为准验证。
+
+### 本轮解耦动作（均已构建 + 浏览器实测通过）
+
+| 原主题内改动 | 现在归属 | 效果 |
+|---|---|---|
+| `head.pug` 天气 CSS 条件引用 | 站点 `source/css/weather-page.css` + inject.head | `head.pug` 回归官方基线 |
+| `additional-js.pug` live2d 加载 2 行 | 删除（站点 `live2d-toggle.js` 方案仍在，当前未启用） | `additional-js.pug` 回归官方基线 |
+| `nav.pug` 静态 `#site-auth-bar` | `site-auth.js` 的 `ensureBar()` 动态注入（已随 bundle 加载） | 登录栏从模板移出，功能不变 |
+| 6 个功能 JS（lunar/weather/calendar） | 站点 `source/js/` | 主题 source/js 只剩官方文件 |
+
+**收益**：主题相对基线的改动从 **21M/21A/4D** 降到 **19M/14A/4D**；升级时这些外置资源完全不参与主题合并，零冲突。
+
+### 仍留在主题的改动（无法/无需外置）
+
+- `indexPostUI.pug`（渐变封面 SVG）、`nav.pug`（搜索按钮定位）、`header/index.pug`（英文副名）等骨架改动
+- 主题内新增 Pug 模板（bookmarks/calendar/weather/links 页与 widget）—— Hexo 规定模板必须在主题 `layout/` 下，无法外置，但官方新版无同名文件，升级时原样保留
+- `.styl` 编译链文件 —— 必须留在主题 source 参与 Stylus 编译
+- 若干官方 bug 修复（comments.use.length、main.js/local-search.js 判空、inject_head_js try/catch）—— 升级到新版若已修，直接丢弃本地改动即可

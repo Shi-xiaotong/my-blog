@@ -13,6 +13,8 @@ inject:
     - <link rel="stylesheet" href="/css/site-auth.css">
     # 个人中心样式
     - <link rel="stylesheet" href="/css/user-center.css">
+    # 天气页样式（原在主题 head.pug，外置到站点便于升级）
+    - <link rel="stylesheet" href="/css/weather-page.css">
     # 百度站长验证
     - <meta name="baidu-site-verification" content="codeva-ZY06XcFKmM" />
   bottom:
