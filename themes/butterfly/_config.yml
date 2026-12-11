@@ -509,6 +509,16 @@ busuanzi:
   site_uv: true
   site_pv: true
   page_pv: true
+  # Some third-party providers look for different element IDs/classes.
+  # Leave blank to keep the default busuanzi IDs (`busuanzi_value_*`).
+  element_id:
+    site_uv:
+    site_pv:
+    page_pv:
+  element_class:
+    site_uv:
+    site_pv:
+    page_pv:
 
 # --------------------------------------
 # 数学
@@ -571,7 +581,9 @@ search:
   docsearch:
     appId:
     apiKey:
-    indexName:
+    # DocSearch v4/v5 index list. Accepts a string, a list of index names,
+    # or a list of { name, searchParameters } objects.
+    indices:
     option:
 
 # --------------------------------------
@@ -721,6 +733,7 @@ artalk:
   site:
   # 使用 Artalk 访客数作为页面浏览量
   visitor: false
+  vote: false
   option:
 
 # --------------------------------------
@@ -728,7 +741,7 @@ artalk:
 # --------------------------------------
 
 chat:
-  # 选择: chatra/tidio/crisp
+  # 选择: chatra/tidio/crisp/knocket
   # 如果不需要聊天，请留空
   use:
   # 聊天按钮 [推荐]
@@ -748,6 +761,10 @@ tidio:
 # https://crisp.chat/en/
 crisp:
   website_id:
+
+# https://trtc.io/solutions/knocket
+knocket:
+  identifier:
 
 # --------------------------------------
 # 分析
@@ -1060,11 +1077,6 @@ pjax:
     - /bookmarks/
   # - /xxxxxx/
 
-# 注入 css 和脚本 (aplayer/meting)
-aplayerInject:
-  enable: false
-  per_page: false
-
 # Snackbar - 吐司通知
 # https://github.com/polonel/SnackBar
 # 位置: top-left / top-center / top-right / bottom-left / bottom-center / bottom-right
@@ -1184,43 +1196,55 @@ CDN:
     medium_zoom: /assets/libs/medium-zoom.min.js
     activate_power_mode: /assets/libs/activate-power-mode.min.js
     click_heart: /assets/libs/click-heart.min.js
-  # main:
-  # main_css:
-  # mathjax:
-  # medium_zoom:
-  # mermaid:
-  # meting_js:
-  # prismjs_autoloader:
-  # prismjs_js:
-  # prismjs_lineNumber_js:
-  # pjax:
-  # sharejs:
-  # sharejs_css:
-  # snackbar:
-  # snackbar_css:
-  # translate:
-  # twikoo:
-  # typed:
-  # utils:
-  # valine:
-  # waline_css:
-  # waline_js:
-
-# --------------------------------------
-# 看板娘 (Live2D)
-# --------------------------------------
-live2d:
-  enable: false
-  # 是否启用拖拽功能
-  drag: true
-  # 控制面板显示的按钮（留空则不显示任何按钮）
-  # 可选: hitokoto(一言), asteroids(小行星), switch-model(切换模型),
-  #       switch-texture(切换材质), photo(拍照), info(信息), quit(关闭)
-  tools:
-#    - hitokoto
-#    - asteroids
-#    - switch-model
-#    - switch-texture
-#    - photo
-#    - info
-#    - quit
+    # 官方 5.7.3 可选覆盖项（留空使用默认 CDN）
+    # abcjs_basic_js:
+    # activate_power_mode:
+    # algolia_js:
+    # algolia_search:
+    # artalk_css:
+    # artalk_js:
+    # blueimp_md5:
+    # busuanzi:
+    # canvas_fluttering_ribbon:
+    # canvas_nest:
+    # canvas_ribbon:
+    # chartjs:
+    # click_heart:
+    # clickShowText:
+    # disqusjs:
+    # disqusjs_css:
+    # docsearch_css:
+    # docsearch_js:
+    # egjs_infinitegrid:
+    # fancybox:
+    # fancybox_css:
+    # fireworks:
+    # fontawesome:
+    # gitalk:
+    # gitalk_css:
+    # giscus:
+    # instantpage:
+    # katex:
+    # katex_copytex:
+    # lazyload:
+    # local_search:
+    # main:
+    # main_css:
+    # mathjax:
+    # medium_zoom:
+    # mermaid:
+    # prismjs_autoloader:
+    # prismjs_js:
+    # prismjs_lineNumber_js:
+    # pjax:
+    # sharejs:
+    # sharejs_css:
+    # snackbar:
+    # snackbar_css:
+    # translate:
+    # twikoo:
+    # typed:
+    # utils:
+    # valine:
+    # waline_css:
+    # waline_js:
