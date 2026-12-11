@@ -15,15 +15,15 @@ type: about
 }
 .about-v2 *, .about-v2 *::before, .about-v2 *::after { box-sizing: border-box; }
 
-/* 通用卡片 */
+/* 区块：融入外层卡片，去独立卡片外观，靠分隔线分区 */
 .gl-card {
-  background: var(--card-bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  transition: box-shadow var(--duration-normal) var(--ease-out), transform var(--duration-normal) var(--ease-out), border-color var(--duration-normal) var(--ease-out);
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: none;
 }
-.gl-card:hover { box-shadow: var(--shadow-md); }
+.about-hero { border-top: 0; }
 
 /* 区块标题 */
 .gl-sec-title {
@@ -104,11 +104,10 @@ type: about
   gap: 12px; margin-bottom: 16px;
 }
 .about-stat {
-  background: var(--card-bg); border: 1px solid var(--border);
+  background: var(--bg); border: 1px solid var(--border);
   border-radius: var(--radius-md); padding: 18px 16px; text-align: center;
-  transition: transform var(--duration-normal) var(--ease-out), box-shadow var(--duration-normal) var(--ease-out);
 }
-.about-stat:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.about-stat:hover { border-color: var(--ac); }
 .about-stat-val {
   font-size: var(--text-3xl); font-weight: 800; line-height: 1;
   color: var(--ac); font-family: var(--font-mono);

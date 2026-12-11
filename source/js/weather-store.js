@@ -7,7 +7,9 @@
 
     window.WeatherStore = {
         API: {
-            location: 'https://ipwho.is/?lang=zh-CN&fields=success,city,region,latitude,longitude',
+            // 统一定位接口：自建 Worker（request.cf，Worker 内部已做多级降级）
+            // 返回 code/city/lat/lon，city 已是简体中文
+            location: 'https://location.233002.xyz/',
             weather: 'https://api.open-meteo.com/v1/forecast'
         },
         CACHE_KEY: 'weather_data_v2',
@@ -59,32 +61,7 @@
             };
         },
 
-        // 常见繁体字 -> 简体（ipwho.is 的 zh-CN 返回繁体城市名）
-        TO_SIMPLIFIED: {
-            '濟': '济', '島': '岛', '東': '东', '廣': '广', '陽': '阳', '漢': '汉',
-            '臺': '台', '灣': '湾', '蘇': '苏', '蘭': '兰', '貴': '贵', '鄭': '郑',
-            '遼': '辽', '寧': '宁', '長': '长', '慶': '庆', '煙': '烟', '維': '维',
-            '烏': '乌', '魯': '鲁', '齊': '齐', '廈': '厦', '門': '门', '亞': '亚',
-            '銀': '银', '薩': '萨', '內': '内', '無': '无', '錫': '锡', '溫': '温',
-            '義': '义', '陰': '阴', '橋': '桥', '頭': '头', '莊': '庄', '營': '营',
-            '錦': '锦', '懷': '怀', '趙': '赵'
-        },
-
-        toSimplified(str) {
-            if (!str) return str;
-            return String(str).replace(/[\u3400-\u9FFF]/g, ch => this.TO_SIMPLIFIED[ch] || ch);
-        },
-
-        CITY_EN2CN: {
-            'Jinan': '济南', 'Qingdao': '青岛', 'Beijing': '北京', 'Shanghai': '上海',
-            'Guangzhou': '广州', 'Shenzhen': '深圳', 'Hangzhou': '杭州', 'Nanjing': '南京',
-            'Chengdu': '成都', 'Wuhan': '武汉', 'Xi\'an': '西安', 'Chongqing': '重庆',
-            'Tianjin': '天津', 'Suzhou': '苏州', 'Zhengzhou': '郑州', 'Changsha': '长沙',
-            'Weifang': '潍坊', 'Yantai': '烟台', 'Hefei': '合肥', 'Fuzhou': '福州',
-            'Xiamen': '厦门', 'Kunming': '昆明', 'Dalian': '大连', 'Shenyang': '沈阳'
-        },
-
-        // 获取位置（IP定位）
+        // 获取位置（IP定位）：统一走自建 Worker location.233002.xyz
         async fetchLocation() {
             const defaultLocation = this.getDefaultLocation();
             const cache = this.getCache();
@@ -94,38 +71,22 @@
                 return;
             }
 
-            // 主接口失败时重试一次，避免偶发限流直接降级到默认城市
+            // 失败重试一次，仍失败则用默认城市
             for (let attempt = 0; attempt < 2; attempt++) {
                 try {
                     const res = await fetch(this.API.location);
                     const json = await res.json();
-                    if (json.success === true && json.latitude && json.longitude) {
+                    if (json.code === '200' && json.lat && json.lon) {
                         this.location = {
-                            city: this.toSimplified(json.city || json.region || defaultLocation.city),
-                            lat: json.latitude,
-                            lon: json.longitude
+                            city: json.city || defaultLocation.city,
+                            lat: json.lat,
+                            lon: json.lon
                         };
                         return;
                     }
                 } catch {
                 }
                 if (attempt === 0) await new Promise(r => setTimeout(r, 800));
-            }
-
-            // 备用接口（ipinfo.io），返回英文城市名，中文城市做常见映射
-            try {
-                const res = await fetch('https://ipinfo.io/json');
-                const json = await res.json();
-                const [lat, lon] = (json.loc || '').split(',').map(Number);
-                if (lat && lon) {
-                    this.location = {
-                        city: this.CITY_EN2CN[json.city] || json.city || defaultLocation.city,
-                        lat,
-                        lon
-                    };
-                    return;
-                }
-            } catch {
             }
 
             this.location = defaultLocation;

@@ -96,14 +96,13 @@ layout: links-page
   align-items: center;
   padding: 16px;
   border-radius: 12px;
-  background: var(--card-bg, rgba(255,255,255,0.1));
-  border: 1px solid var(--border-color, rgba(255,255,255,0.1));
-  transition: all 0.3s ease;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  transition: border-color 0.3s ease, background 0.3s ease;
   text-decoration: none;
 }
 .friend-link-item:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  background: var(--primary-light, var(--card-bg));
   border-color: var(--theme-color, #49b1f5);
 }
 .friend-link-avatar {
@@ -158,7 +157,7 @@ layout: links-page
   margin-top: 30px;
   padding: 16px;
   border-radius: 8px;
-  background: var(--card-bg, rgba(255,255,255,0.05));
+  background: var(--bg);
   font-size: 14px;
   opacity: 0.8;
 }
@@ -171,10 +170,10 @@ layout: links-page
 }
 .my-info {
   margin-top: 40px;
-  padding: 24px;
-  border-radius: 12px;
-  background: var(--card-bg, rgba(255,255,255,0.05));
-  border: 1px solid var(--border-color, rgba(255,255,255,0.1));
+  padding: 24px 0 0;
+  border-radius: 0;
+  border-top: 1px solid var(--border);
+  background: transparent;
 }
 .my-info h3 {
   margin: 0 0 8px;

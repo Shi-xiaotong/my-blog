@@ -1,20 +1,38 @@
 /* 天气页面样式 - 深空蓝浅色卡片（唯一样式源） */
-/* 注意：本文件全站 inject，通用类名必须加 body.type-weather 作用域，避免污染万年历 */
+/* 注意：本文件全站 inject，通用类名必须加 #body-wrap.type-weather 作用域。
+   Butterfly 把页面类型类挂在 #body-wrap 上，不是 body 上。 */
 
-.weather-page-content {
-  padding: 0.5rem 0 1rem;
+/* 外层工具页统一卡片背景由 theme-skin.css 提供，标题独立在卡片之外；
+   本页内部不再画独立卡片，靠留白与分隔线分区。 */
+#body-wrap.type-weather .weather-page-header {
+  margin: 0 0 1rem;
 }
 
-/* ─── 当前天气主卡 ─── */
+#body-wrap.type-weather .weather-page-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.weather-page-content {
+  padding: 0;
+}
+
+/* ─── 当前天气区（融入外层卡片，去独立卡片外观）─── */
 .weather-current-page {
   position: relative;
   overflow: hidden;
-  padding: 1.6rem;
-  background: var(--card-bg);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  margin-bottom: 1.5rem;
-  box-shadow: var(--shadow-sm);
+  padding: 0 0 1.4rem;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  margin-bottom: 0;
+  box-shadow: none;
+  border-bottom: 1px solid var(--border);
 }
 
 .current-location {
@@ -72,29 +90,29 @@
   border-top: 1px solid var(--border);
 }
 
-body.type-weather .detail-row {
+#body-wrap.type-weather .detail-row {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 0.35rem;
+  justify-content: space-between;
+  gap: 0.4rem;
   min-width: 0;
-  padding: 0.75rem 0.4rem;
+  padding: 0.65rem 0.7rem;
   background: rgba(var(--primary-rgb), 0.045);
   border: none;
   border-radius: 10px;
 }
 
-body.type-weather .detail-label {
+#body-wrap.type-weather .detail-label {
   font-size: 0.72rem;
   color: var(--text-secondary);
   white-space: nowrap;
 }
 
-body.type-weather .detail-value {
-  font-size: 0.9rem;
+#body-wrap.type-weather .detail-value {
+  font-size: 0.88rem;
   font-weight: 600;
   color: var(--text-strong);
-  text-align: center;
+  text-align: right;
   overflow-wrap: anywhere;
 }
 
@@ -105,8 +123,8 @@ body.type-weather .detail-value {
 
 .advice-section {
   padding: 1rem 1.1rem;
-  background: rgba(var(--warning-rgb), 0.08);
-  border: 1px solid rgba(var(--warning-rgb), 0.18);
+  background: rgba(var(--warning-rgb), 0.07);
+  border: none;
   border-radius: 12px;
   text-align: left;
 }
@@ -151,7 +169,7 @@ body.type-weather .detail-value {
   margin-bottom: 1.5rem;
 }
 
-body.type-weather .section-title {
+#body-wrap.type-weather .section-title {
   display: flex;
   align-items: center;
   gap: 0.4rem;
@@ -163,7 +181,7 @@ body.type-weather .section-title {
   border-bottom: 1px solid var(--border);
 }
 
-body.type-weather .section-title i {
+#body-wrap.type-weather .section-title i {
   color: var(--primary);
 }
 
@@ -225,16 +243,20 @@ body.type-weather .section-title i {
   gap: 0.4rem;
   scroll-snap-align: start;
   padding: 0.75rem 0.3rem;
-  background: var(--card-bg);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  transition: border-color 0.2s, background 0.2s;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  transition: border-color 0.2s;
 }
 
-/* 当前小时高亮 */
+.hourly-card:hover {
+  border-bottom-color: var(--border);
+}
+
+/* 当前小时高亮：底部短横线标识，不再画整块卡片 */
 .hourly-card:first-child {
-  background: rgba(var(--primary-rgb), 0.06);
-  border-color: rgba(var(--primary-rgb), 0.35);
+  border-bottom-color: var(--primary);
 }
 
 .hourly-card:first-child .hourly-time {
@@ -271,20 +293,25 @@ body.type-weather .section-title i {
   gap: 0.5rem;
 }
 
+/* 7 日预报：融入外层卡片，行间用分隔线，不再逐行画卡片 */
 .daily-row {
   display: flex;
   align-items: center;
   gap: 1rem;
-  padding: 0.85rem 1rem;
-  background: var(--card-bg);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  transition: transform 0.2s, border-color 0.2s;
+  padding: 0.8rem 0.25rem;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  transition: background 0.2s;
+}
+
+.daily-row:last-child {
+  border-bottom: 0;
 }
 
 .daily-row:hover {
-  transform: translateX(3px);
-  border-color: var(--border-hover);
+  background: rgba(var(--primary-rgb), 0.035);
 }
 
 .daily-date-col {
@@ -399,8 +426,7 @@ body.type-weather .section-title i {
 /* ─── 移动端 ─── */
 @media (max-width: 768px) {
   .weather-current-page {
-    padding: 1.2rem;
-    border-radius: 14px;
+    padding: 0 0 1.2rem;
   }
 
   .current-main {

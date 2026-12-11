@@ -9,6 +9,16 @@
   border: none
   border-radius: 0
 
+// 外层 #page / .card-widget 已由 theme-skin.css 扁平化，标题独立在卡片之外
+#body-wrap.type-calendar .calendar-page > .page-title
+  display: flex
+  align-items: center
+  gap: 0.5rem
+  margin: 0 0 1rem
+  font-size: 1.2rem
+  font-weight: 600
+  color: var(--text-strong)
+
 // ─── 年月 + 导航 → 融入日历卡片 ───
 // 不再是独立卡片，而是日历的标题行
 .calendar-header
@@ -74,13 +84,15 @@
   border-radius: 6px
   font-weight: 500
 
-// ─── 日历主体 → 唯一大卡片 ───
+// ─── 日历主体 → 融入外层卡片，靠分隔线分区 ───
 .calendar-main
-  background: var(--card-bg)
-  border: 1px solid var(--border-color)
-  border-radius: 16px
+  background: transparent
+  border: 0
+  border-top: 1px solid var(--border-color)
+  border-radius: 0
   overflow: hidden
-  box-shadow: 0 1px 3px rgba(0,0,0,0.04)
+  box-shadow: none
+  padding-top: 1rem
 
 // 星期标题 → 最小化视觉权重
 .calendar-weekdays
@@ -176,14 +188,15 @@
   background: var(--theme-color)
   color: #fff
 
-// ─── 详情面板 → 分区排版，提升可读性 ───
+// ─── 详情面板 → 融入外层卡片，靠分隔线分区 ───
 .calendar-detail
   margin-top: 1rem
-  padding: 1.2rem 1.4rem
-  background: var(--card-bg)
-  border: 1px solid var(--border-color)
-  border-radius: 16px
-  box-shadow: 0 1px 3px rgba(0,0,0,0.04)
+  padding: 1.2rem 0 0
+  background: transparent
+  border: 0
+  border-top: 1px solid var(--border-color)
+  border-radius: 0
+  box-shadow: none
 
 // 头部 → 农历日期 / 干支胶囊 / 生肖胶囊 同一行
 .detail-header

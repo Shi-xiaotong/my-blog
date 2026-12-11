@@ -743,5 +743,56 @@
   border-radius: 0 var(--radius-md) var(--radius-md) 0 !important;
 }
 
+/* ─────────────── 15. 工具页：统一外层卡片，内部扁平化 ─────────────── */
+/* 天气/万年历/导航页统一用一层 #page 卡片背景承载全部内容；
+   Butterfly 自带的 article.card-widget 边框/阴影全部透明，内容不再各自画卡片，
+   靠留白与分隔线分区，避免「框中框」。用 #body-wrap 上的 type-* 类限定作用域。 */
+#body-wrap.type-weather #page,
+#body-wrap.type-calendar #page,
+#body-wrap.type-bookmarks #page {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-md) !important;
+  padding: 20px !important;
+}
+#body-wrap.type-weather #page:hover,
+#body-wrap.type-calendar #page:hover,
+#body-wrap.type-bookmarks #page:hover,
+#body-wrap.type-about #page:hover,
+#body-wrap.type-links #page:hover {
+  box-shadow: var(--shadow-md) !important;
+}
+
+/* 关于 / 友链：同样统一外层卡片（内容已去掉独立大卡，靠分隔线分区） */
+#body-wrap.type-about #page,
+#body-wrap.type-links #page {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-md) !important;
+  padding: 20px !important;
+}
+
+#body-wrap.type-weather #page > .card-widget,
+#body-wrap.type-calendar #page > .card-widget,
+#body-wrap.type-bookmarks #page > .card-widget,
+#body-wrap.type-about #page > .card-widget,
+#body-wrap.type-links #page > .card-widget {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+#body-wrap.type-weather #page > .card-widget:hover,
+#body-wrap.type-calendar #page > .card-widget:hover,
+#body-wrap.type-bookmarks #page > .card-widget:hover,
+#body-wrap.type-about #page > .card-widget:hover,
+#body-wrap.type-links #page > .card-widget:hover {
+  box-shadow: none !important;
+}
+
 
 
