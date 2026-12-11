@@ -86,6 +86,21 @@ rm -rf "$THEIRS_DIR" && mkdir -p "$THEIRS_DIR"
 cp -a "$THEIRS_DIR/../official/." "$THEIRS_DIR/"
 rm -rf "$THEIRS_DIR/.git" "$THEIRS_DIR/../official"
 
+# 统一换行符：官方 clone 多为 CRLF，基线/定制版为 LF。
+# 不统一会导致所有文本文件被误判为"双方都改"，产生大量假冲突。
+normalize_eol() {
+  local dir="$1"
+  find "$dir" -type f -print0 | while IFS= read -r -d '' f; do
+    case "$f" in
+      *.png|*.jpg|*.jpeg|*.gif|*.ico|*.webp|*.woff|*.woff2|*.ttf|*.eot|*.mp3|*.mp4|*.pdf) continue ;;
+    esac
+    if grep -q $'\r' "$f" 2>/dev/null; then
+      perl -pi -e 's/\r\n/\n/g' "$f"
+    fi
+  done
+}
+normalize_eol "$THEIRS_DIR"
+
 # ---------- 三方合并 ----------
 echo "[4/5] 逐文件三方合并 ..."
 
