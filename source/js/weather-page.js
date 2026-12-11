@@ -141,7 +141,13 @@
                         <div class="travel-advice">${travelAdvice}</div>
                     </div>
                     <div class="weather-section">
-                        <h3 class="section-title"><i class="fas fa-clock"></i>逐小时预报</h3>
+                        <h3 class="section-title">
+                            <i class="fas fa-clock"></i>逐小时预报
+                            <span class="hourly-nav">
+                                <button type="button" class="hourly-nav-btn hourly-prev" aria-label="向前"><i class="fas fa-chevron-left"></i></button>
+                                <button type="button" class="hourly-nav-btn hourly-next" aria-label="向后"><i class="fas fa-chevron-right"></i></button>
+                            </span>
+                        </h3>
                         <div class="hourly-grid">${hourlyHTML}</div>
                     </div>
                     <div class="weather-section">
@@ -150,6 +156,27 @@
                     </div>
                 </div>
             `;
+
+            this.bindHourlyNav();
+        }
+
+        bindHourlyNav() {
+            const grid = this.container.querySelector('.hourly-grid');
+            const prev = this.container.querySelector('.hourly-prev');
+            const next = this.container.querySelector('.hourly-next');
+            if (!grid || !prev || !next) return;
+
+            const step = () => Math.max(grid.clientWidth * 0.8, 200);
+            prev.addEventListener('click', () => grid.scrollBy({ left: -step(), behavior: 'smooth' }));
+            next.addEventListener('click', () => grid.scrollBy({ left: step(), behavior: 'smooth' }));
+
+            const update = () => {
+                prev.disabled = grid.scrollLeft <= 1;
+                next.disabled = grid.scrollLeft + grid.clientWidth >= grid.scrollWidth - 1;
+            };
+            grid.addEventListener('scroll', update, { passive: true });
+            window.addEventListener('resize', update);
+            update();
         }
 
         renderError() {

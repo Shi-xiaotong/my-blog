@@ -167,22 +167,64 @@ body.type-weather .section-title i {
   color: var(--primary);
 }
 
-/* ─── 逐小时预报 → 自动换行网格，无需左右拖拽 ─── */
+/* ─── 逐小时预报 → 苹果天气式横向吸附滑动，滚动条隐藏 ─── */
 .hourly-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  display: flex;
+  overflow-x: auto;
   gap: 0.5rem;
-  padding: 0.3rem 0 0.6rem;
+  padding: 0.2rem 0 0.3rem;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.hourly-grid::-webkit-scrollbar {
+  display: none;
+}
+
+.hourly-nav {
+  display: inline-flex;
+  gap: 0.35rem;
+  margin-left: auto;
+}
+
+.hourly-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--card-bg);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+
+.hourly-nav-btn:hover:not(:disabled) {
+  color: var(--primary);
+  border-color: var(--primary);
+  background: rgba(var(--primary-rgb), 0.06);
+}
+
+.hourly-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 .hourly-card {
   display: flex;
+  flex: 0 0 72px;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
   gap: 0.4rem;
-  min-width: 0;
-  padding: 0.75rem 0.35rem;
+  scroll-snap-align: start;
+  padding: 0.75rem 0.3rem;
   background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -382,6 +424,14 @@ body.type-weather .section-title i {
   .current-details {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.5rem;
+  }
+
+  .hourly-nav {
+    display: none;
+  }
+
+  .hourly-grid {
+    scroll-snap-type: x mandatory;
   }
 
   .daily-row {
