@@ -53,7 +53,7 @@
                         <span class="hourly-time">${hourStr}</span>
                         <span class="hourly-icon">${WeatherStore.getWeatherIcon(hourly.weather_code[idx])}</span>
                         <span class="hourly-temp">${Math.round(hourly.temperature_2m[idx])}°</span>
-                        ${pop > 5 ? `<span class="hourly-pop">${pop}%</span>` : ''}
+                        <span class="hourly-pop">${pop > 5 ? pop + '%' : ''}</span>
                     </div>
                 `;
             }

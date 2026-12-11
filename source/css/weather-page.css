@@ -167,35 +167,37 @@ body.type-weather .section-title i {
   color: var(--primary);
 }
 
-/* ─── 逐小时预报 ─── */
+/* ─── 逐小时预报 → 自动换行网格，无需左右拖拽 ─── */
 .hourly-grid {
-  display: flex;
-  overflow-x: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
   gap: 0.5rem;
   padding: 0.3rem 0 0.6rem;
-  scrollbar-width: thin;
-}
-
-.hourly-grid::-webkit-scrollbar {
-  height: 6px;
-}
-
-.hourly-grid::-webkit-scrollbar-thumb {
-  background: var(--border);
-  border-radius: 3px;
 }
 
 .hourly-card {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: flex-start;
   gap: 0.4rem;
-  flex-shrink: 0;
-  min-width: 68px;
-  padding: 0.8rem 0.7rem;
+  min-width: 0;
+  padding: 0.75rem 0.35rem;
   background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: 10px;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+/* 当前小时高亮 */
+.hourly-card:first-child {
+  background: rgba(var(--primary-rgb), 0.06);
+  border-color: rgba(var(--primary-rgb), 0.35);
+}
+
+.hourly-card:first-child .hourly-time {
+  color: var(--primary);
+  font-weight: 600;
 }
 
 .hourly-time {
@@ -214,6 +216,7 @@ body.type-weather .section-title i {
 }
 
 .hourly-pop {
+  min-height: 1em;
   font-size: 0.68rem;
   font-weight: 500;
   color: var(--info);
