@@ -77,7 +77,7 @@ git archive "$BASE_REF" "$THEME_DIR" | tar -x -C "$BASE_DIR" --strip-components=
 echo "[2/5] 复制你的定制版 ..."
 cp -a "$THEME_DIR/." "$OURS_DIR/"
 
-echo "[3/5] 拉取官方 $TARGET（SSH 通道）..."
+echo "[3/5] 拉取官方 ${TARGET}（SSH 通道）..."
 if ! git clone --depth 1 --branch "$TARGET" "$REPO" "$THEIRS_DIR/../official" >/dev/null 2>&1; then
   echo "错误：拉取官方版本 $TARGET 失败。检查版本号是否存在，或 SSH 网络。" >&2
   exit 1

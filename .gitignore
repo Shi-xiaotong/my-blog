@@ -56,3 +56,6 @@ source/videos/
 
 # 临时文件
 .temp/
+
+# IDE 本地状态
+.openidea/
