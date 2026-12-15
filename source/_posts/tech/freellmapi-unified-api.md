@@ -129,8 +129,6 @@ SambaNova 和 Cerebras 的免费 Key 有有效期，过期了要重新申请。�
 
 FreeLLMAPI 有个 30 分钟粘性会话机制，同一会话内模型不会乱跳。但超过 30 分钟可能会换平台。在意的话可以指定具体模型名。
 
-![多平台 Key 管理](https://img.233002.xyz/blog/freellmapi-platforms.png)
-
 ## 跟 One-API 比怎么样？
 
 经常有人拿 FreeLLMAPI 跟 One-API 比。简单说：

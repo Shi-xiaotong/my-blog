@@ -333,75 +333,84 @@
   background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px) !important;
 }
 
-/* ─────────────── 7. 文章页排版 ─────────────── */
+/* ─────────────── 7. 文章页排版（极简阅读流） ─────────────── */
+/* 去掉主题自带的色条 + FontAwesome 图标，靠字号/字重/留白拉开层级；
+   行高和段距保持克制（1.75 / 1em），避免行与行、段与段之间断裂。 */
 #post #article-container {
   color: var(--text);
   font-size: 16px;
-  line-height: 1.9;
+  line-height: 1.75;
+  max-width: 720px;
+  margin: 0 auto;
 }
 #post #article-container p,
 #post #article-container li {
   color: var(--text);
-  line-height: 1.9;
+  line-height: 1.75;
+}
+#post #article-container p {
+  margin: 1em 0;
 }
 #post #article-container h1,
 #post #article-container h2,
 #post #article-container h3,
-#post #article-container h4 {
+#post #article-container h4,
+#post #article-container h5,
+#post #article-container h6 {
   color: var(--text-strong);
   font-weight: 700;
-}
-/* 左侧色条 + 主题的 FontAwesome 图标（h2 16px / h3 14px）共存。
-   图标是绝对定位、默认 left:0，会压在色条上；padding 也要够宽才装得下图标，
-   否则图标会盖住文字。所以：图标右移到色条之后，padding 留出「色条+图标+间隙」。 */
-#post #article-container h2 {
-  padding-left: 34px;
-  border-left: 3px solid var(--theme-color);
+  border-left: 0 !important;
+  padding-left: 0 !important;
   line-height: 1.5;
 }
-#post #article-container h3 {
-  padding-left: 30px;
-  border-left: 2px solid rgba(var(--primary-rgb), 0.45);
-  line-height: 1.5;
+#post #article-container h1:before,
+#post #article-container h2:before,
+#post #article-container h3:before,
+#post #article-container h4:before,
+#post #article-container h5:before,
+#post #article-container h6:before {
+  display: none !important;
+  content: none !important;
 }
-#post #article-container h2:before {
-  left: 12px;
-}
-#post #article-container h3:before {
-  left: 10px;
-}
-#post #article-container h2:hover {
-  padding-left: 38px;
-}
-#post #article-container h3:hover {
-  padding-left: 34px;
-}
+#post #article-container h2 { font-size: 23px; margin: 1.5em 0 .5em; }
+#post #article-container h3 { font-size: 19px; margin: 1.3em 0 .45em; }
+#post #article-container h4 { font-size: 16px; margin: 1.2em 0 .4em; }
+#post #article-container h2:hover,
+#post #article-container h3:hover { padding-left: 0 !important; }
 #post #article-container a {
   color: var(--theme-color);
-  border-bottom: 1px solid rgba(var(--primary-rgb), 0.3);
+  border-bottom: 1px solid rgba(var(--primary-rgb), 0.22);
 }
 #post #article-container a:hover {
   border-bottom-color: var(--theme-color);
 }
 #post #article-container img {
-  border-radius: 12px;
+  border-radius: 6px;
 }
 #post #article-container blockquote {
-  border-left: 3px solid var(--theme-color);
-  border-radius: 0 12px 12px 0;
-  background: var(--blockquote-bg) !important;
-  color: var(--blockquote-color) !important;
+  border-left: 2px solid var(--border);
+  border-radius: 0;
+  background: transparent !important;
+  color: var(--text-secondary) !important;
+  padding: 2px 0 2px 16px;
+}
+/* 提示块沿用统一卡片外观，但在正文里收紧内边距和段距，避免大块留白 */
+#post #article-container .note {
+  margin: 1em 0 !important;
+  padding: 12px 16px !important;
+}
+#post #article-container .note p {
+  margin: 0;
 }
 #post #article-container .highlight,
-#post #article-container pre,
-#post #article-container code {
-  border-radius: 12px;
+#post #article-container pre {
+  border-radius: 8px;
 }
 #post #article-container :not(pre) > code {
-  background: rgba(var(--primary-rgb), 0.10);
+  background: rgba(var(--primary-rgb), 0.08);
   color: var(--primary-dark);
-  padding: 2px 6px;
-  border-radius: 6px;
+  padding: 2px 5px;
+  border-radius: 4px;
 }
 
 [data-theme="dark"] #post #article-container,
@@ -413,8 +422,11 @@
 [data-theme="dark"] #post #article-container h4 { color: var(--text-strong); }
 [data-theme="dark"] #post #article-container a { color: var(--primary); }
 [data-theme="dark"] #post #article-container :not(pre) > code {
-  background: rgba(var(--primary-rgb), 0.14);
+  background: rgba(var(--primary-rgb), 0.12);
   color: var(--primary-dark);
+}
+[data-theme="dark"] #post #article-container blockquote {
+  color: var(--text-secondary) !important;
 }
 
 /* 版权 / 打赏 / 上下篇 */

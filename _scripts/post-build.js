@@ -1,4 +1,5 @@
-// 构建后处理 — CSS/JS 合并打包 + HTML 替换 + 去重 + 图片 WebP 优化
+// 构建后处理 — CSS/JS 合并打包 + HTML 替换 + 去重
+// 图片 WebP 优化已默认关闭（见 OPTIMIZE_IMAGES），图片改为上传前一次性转换
 const fs = require('fs')
 const path = require('path')
 const crypto = require('crypto')
@@ -7,6 +8,12 @@ const { execSync } = require('child_process')
 const ROOT = path.resolve(__dirname, '..')
 const PUBLIC = path.join(ROOT, 'public')
 const SOURCE = path.join(ROOT, 'source')
+
+// 构建期图片优化开关。
+// 现在博客图片统一用 r2-upload.js 一次性转 WebP 上传、文章直接写 .webp 链接，
+// 不再需要每次 build 下载→转换→缓存（旧逻辑既没上传 webp，产物也没用到 picture，纯做无用功）。
+// 需要恢复时改成 true 即可（会重新创建 .temp/images 缓存）。
+const OPTIMIZE_IMAGES = false
 
 // 注意：music-player.css / music-player.js 刻意不并入 bundle。
 // 播放器脚本一旦混在 bundle 里，会出现“DOM 被创建、样式却没加载”的情况——
@@ -111,6 +118,7 @@ try {
  * @returns {{ processed: number, skipped: number }}
  */
 function optimizeImages(html) {
+  if (!OPTIMIZE_IMAGES) return { processed: 0, skipped: 0 }
   if (!hasCwebp) {
     console.log('[post-build] ⚠️ cwebp 未安装，跳过图片优化（brew install libwebp）')
     return { processed: 0, skipped: 0 }

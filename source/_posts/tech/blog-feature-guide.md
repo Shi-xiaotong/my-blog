@@ -5,7 +5,7 @@ tags: ["Hexo"]
 categories: 技术
 top_img: false
 description: 全面介绍水星引力博客的各项功能：评论信息缓存、背景音乐、看板娘、导航收藏夹、在线工具箱等。
-cover: https://img.233002.xyz/blog/blog-feature-homepage.png
+cover: https://img.233002.xyz/blog/blog-feature-homepage.webp
 cover_type: img
 ---
 
@@ -24,7 +24,7 @@ cover_type: img
 
 先上个首页截图，认识一下基本布局：
 
-![首页](https://img.233002.xyz/blog/blog-feature-homepage.png)
+![首页](https://img.233002.xyz/blog/blog-feature-homepage.webp)
 
 深色太空主题，深空渐变 + 星星 + 地球弧线，不卖力但也不土。左边文章列表，右边侧边栏——头像、文章/标签/分类统计、公告、天气、日历、最新文章、标签云，一条龙。
 
@@ -37,7 +37,7 @@ cover_type: img
 
 评论系统在任意文章页或"关于我"页面底部。打开长这样：
 
-![评论表单](https://img.233002.xyz/blog/blog-feature-comments.png)
+![评论表单](https://img.233002.xyz/blog/blog-feature-comments.webp)
 
 表单四个字段：昵称、邮箱、网址、评论内容。传统评论系统每个访客都得每次填一遍，很烦。
 
@@ -65,7 +65,7 @@ cover_type: img
 
 首页左下角有个唱碟样式的音乐播放器：
 
-![左下角音乐播放器示意](https://img.233002.xyz/blog/blog-feature-homepage.png)
+![左下角音乐播放器示意](https://img.233002.xyz/blog/blog-feature-homepage.webp)
 
 设计成黑胶唱碟的样子，带个唱臂。默认**不开启**，页面加载不会自动播放。你点一下唱碟，音乐开始播放，唱碟开始转；再点一下暂停。
 
@@ -92,7 +92,7 @@ cover_type: img
 
 点顶部导航栏的"导航"，进入导航页：
 
-![导航页](https://img.233002.xyz/blog/blog-feature-bookmarks.png)
+![导航页](https://img.233002.xyz/blog/blog-feature-bookmarks.webp)
 
 导航页分两大类：
 
@@ -120,7 +120,7 @@ cover_type: img
 
 工具箱是本站最有内容的一个模块，31 个工具，全部**纯前端运行**，不用注册、不用登录、不上传数据：
 
-![工具箱](https://img.233002.xyz/blog/blog-feature-tools.png)
+![工具箱](https://img.233002.xyz/blog/blog-feature-tools.webp)
 
 按分类来：
 
