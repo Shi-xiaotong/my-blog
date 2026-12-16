@@ -1180,6 +1180,8 @@ inject:
     - <script src="/js/live2d-toggle.js"></script>
     # ↓ 原根目录 _config.butterfly.yml 覆盖项，已合并至此（单一配置源）
     - <script src="/js/site-config.js"></script>
+    # 阅读模板切换器：极简 / 纸感 / 技术，选择存 localStorage
+    - <script src="/js/reading-themes.js"></script>
     - <script src="/js/site-auth.js"></script>
     - <script src="/js/music-player.js"></script>
     - <script src="/js/user-center.js"></script>
