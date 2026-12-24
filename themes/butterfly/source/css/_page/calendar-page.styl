@@ -147,6 +147,10 @@
     .cal-lunar, .cal-holiday-name, .cal-jieqi-name
       color: rgba(255,255,255,0.85)
 
+    .cal-tag
+      background: rgba(255,255,255,0.24)
+      color: #fff
+
   &.weekend .cal-day-num
     color: var(--theme-color)
 
@@ -172,10 +176,13 @@
   color: var(--font-color)
   opacity: 0.6
 
-.cal-holiday-name.important, .cal-jieqi-name
+.cal-holiday-name, .cal-jieqi-name
   color: var(--theme-color)
   font-weight: 600
   opacity: 1
+
+.cal-holiday-name.important
+  font-weight: 700
 
 .cal-tag
   position: absolute
@@ -187,6 +194,15 @@
   border-radius: 3px
   background: var(--theme-color)
   color: #fff
+  line-height: 1.2
+
+  &.tag-festival
+    background: unquote('rgba(var(--warning-rgb), 0.16)')
+    color: var(--warning)
+
+  &.tag-jieqi
+    background: unquote('rgba(var(--success-rgb), 0.16)')
+    color: var(--success)
 
 // ─── 详情面板 → 融入外层卡片，靠分隔线分区 ───
 .calendar-detail

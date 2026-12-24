@@ -1,11 +1,21 @@
 /**
  * 日历侧边栏小组件
- * 使用 lunar-javascript 库获取农历、节日等信息（节气不在侧栏展示）
+ * 使用 lunar-javascript 库获取农历、节日等信息
+ * 侧栏只展示国内常用节假日（法定假期 + 传统节日 + 常见纪念日），不展示节气和零散纪念日；
+ * 全部公历/农历节日与节气见万年历页面 /calendar/。
  */
 (function () {
     'use strict';
 
     const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+    // 侧栏允许展示的国内常用节日（含法定假期名，避免 HolidayUtil 无下一年数据时漏掉）
+    const COMMON_FESTIVALS = new Set([
+        '元旦节', '春节', '清明节', '劳动节', '端午节', '中秋节', '国庆节', '国庆中秋',
+        '除夕', '元宵节', '腊八节', '龙头节', '七夕节', '重阳节',
+        '妇女节', '植树节', '青年节', '儿童节', '建党节', '建军节', '教师节',
+        '母亲节', '父亲节'
+    ]);
 
     class CalendarWidget {
         constructor() {
@@ -52,20 +62,18 @@
                 const info = this.getLunarInfo(futureDate);
                 if (!info) continue;
 
-                // 节假日
-                const holiday = HolidayUtil?.getHoliday(
-                    futureDate.getFullYear(),
-                    futureDate.getMonth() + 1,
-                    futureDate.getDate()
-                );
+                // 法定节假日（含调休安排）
+                const holiday = typeof HolidayUtil !== 'undefined'
+                    ? HolidayUtil.getHoliday(futureDate.getFullYear(), futureDate.getMonth() + 1, futureDate.getDate())
+                    : null;
                 if (holiday && !seen.has(holiday.getName())) {
                     seen.add(holiday.getName());
                     holidays.push({ name: holiday.getName(), diff: i });
                 }
 
-                // 农历节日 / 公历节日（不展示节气）
+                // 仅展示国内常用农历/公历节日，不展示节气和零散纪念日
                 info.festivals.forEach(f => {
-                    if (!seen.has(f)) {
+                    if (COMMON_FESTIVALS.has(f) && !seen.has(f)) {
                         seen.add(f);
                         holidays.push({ name: f, diff: i });
                     }
@@ -79,8 +87,13 @@
             const now = new Date();
             const info = this.getLunarInfo(now);
 
-            // 仅展示节日（法定节假日 / 农历节日 / 公历节日），不展示节气
-            const holidayDesc = info?.festivals?.[0] || '';
+            // 仅展示国内常用节假日（法定节假日 / 常用农历节日 / 常用公历节日）
+            const todayHoliday = typeof HolidayUtil !== 'undefined'
+                ? HolidayUtil.getHoliday(now.getFullYear(), now.getMonth() + 1, now.getDate())
+                : null;
+            const holidayDesc = todayHoliday?.getName()
+                || info?.festivals?.find(f => COMMON_FESTIVALS.has(f))
+                || '';
 
             const upcoming = this.getUpcomingHolidays(now);
 

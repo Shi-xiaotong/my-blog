@@ -82,7 +82,7 @@
             this.currentMonth = d.getMonth() + 1;
             this.render();
             this.renderCalendar();
-            this.selectDate(d.toISOString().split('T')[0]);
+            this.selectDate(this.getTodayStr());
         }
 
         changeMonth(delta) {
@@ -135,38 +135,51 @@
                 const lunar = solar.getLunar();
                 const jieQi = lunar.getJieQi();
                 const holiday = HolidayUtil.getHoliday(this.currentYear, this.currentMonth, day);
+                const festivals = [...solar.getFestivals(), ...lunar.getFestivals()];
 
-                // 重要节日列表（金色高亮）
+                // 重要节日列表（高亮）
                 const IMPORTANT_HOLIDAYS = ['元旦', '春节', '除夕', '元宵节', '清明节', '劳动节', '端午节', '中秋节', '国庆节', '重阳节', '圣诞节'];
-                
-                // 优先级：节假日(仅第一次) > 节气 > 农历
+
+                // 优先级：法定节假日(仅第一次) > 公历/农历节日 > 节气 > 农历
                 let subText = `${lunar.getMonthInChinese()}月${lunar.getDayInChinese()}`;
                 let subClass = 'cal-lunar';
                 let isImportant = false;
+                let tag = '';
 
                 if (holiday && !shownHolidays.has(holiday.getName())) {
                     subText = holiday.getName();
                     subClass = 'cal-holiday-name';
-                    // 检查是否为重要节日
                     if (IMPORTANT_HOLIDAYS.some(h => holiday.getName().includes(h) || h.includes(holiday.getName()))) {
                         isImportant = true;
                     }
                     shownHolidays.add(holiday.getName());
+                } else if (festivals.length) {
+                    subText = festivals[0];
+                    subClass = 'cal-holiday-name';
+                    tag = '<span class="cal-tag tag-festival">节</span>';
+                    if (IMPORTANT_HOLIDAYS.some(h => festivals.some(f => f.includes(h) || h.includes(f)))) {
+                        isImportant = true;
+                    }
                 } else if (jieQi) {
                     subText = jieQi;
                     subClass = 'cal-jieqi-name';
+                    tag = '<span class="cal-tag tag-jieqi">节气</span>';
+                }
+
+                if (holiday) {
+                    tag = `<span class="cal-tag ${holiday.isWork() ? 'tag-workday' : 'tag-holiday'}">${holiday.isWork() ? '班' : '休'}</span>`;
                 }
 
                 let extraClass = '';
                 if (isToday) extraClass += ' today';
                 if (isWeekend) extraClass += ' weekend';
                 if (holiday) extraClass += ' is-holiday';
-                if (jieQi && !holiday) extraClass += ' is-jieqi';
+                if (festivals.length) extraClass += ' is-festival';
+                if (jieQi) extraClass += ' is-jieqi';
 
-                const tagHtml = holiday ? `<span class="cal-tag ${holiday.isWork() ? 'tag-workday' : 'tag-holiday'}">${holiday.isWork() ? '班' : '休'}</span>` : '';
                 const subClassFinal = isImportant ? `${subClass} important` : subClass;
 
-                html += `<div class="cal-day${extraClass}" data-date="${dateStr}">${tagHtml}<span class="cal-day-num">${day}</span><span class="${subClassFinal}">${subText}</span></div>`;
+                html += `<div class="cal-day${extraClass}" data-date="${dateStr}">${tag}<span class="cal-day-num">${day}</span><span class="${subClassFinal}">${subText}</span></div>`;
             }
 
             grid.innerHTML = html;
@@ -183,6 +196,8 @@
             const baZi = lunar.getBaZi();
             const naYin = lunar.getBaZiNaYin();
             const jieQi = lunar.getJieQi();
+            const holiday = HolidayUtil.getHoliday(year, month, day);
+            const festivals = [...solar.getFestivals(), ...lunar.getFestivals()];
             const positions = [
                 ['喜神', lunar.getDayPositionXi(), lunar.getDayPositionXiDesc()],
                 ['福神', lunar.getDayPositionFu(), lunar.getDayPositionFuDesc()],
@@ -202,6 +217,8 @@
                     <div class="detail-row"><span class="detail-label">五行:</span><span class="detail-value">${lunar.getEightChar().getDayWuXing()}</span></div>
                     <div class="detail-row"><span class="detail-label">冲:</span><span class="detail-value">${lunar.getChong()}</span></div>
                     <div class="detail-row"><span class="detail-label">煞:</span><span class="detail-value">${lunar.getSha()}</span></div>
+                    ${holiday ? `<div class="detail-row"><span class="detail-label">假日:</span><span class="detail-value jieqi-value">${holiday.getName()} · ${holiday.isWork() ? '调休上班' : '休息'}</span></div>` : ''}
+                    ${festivals.length ? `<div class="detail-row"><span class="detail-label">节日:</span><span class="detail-value jieqi-value">${festivals.join('、')}</span></div>` : ''}
                     ${jieQi ? `<div class="detail-row"><span class="detail-label">节气:</span><span class="detail-value jieqi-value">${jieQi}</span></div>` : ''}
                     <div class="detail-row"><span class="detail-label">星宿:</span><span class="detail-value">${lunar.getXiu()}${lunar.getZheng()}${lunar.getAnimal()} (${lunar.getXiuLuck()})</span></div>
                     <div class="detail-row"><span class="detail-label">六曜:</span><span class="detail-value">${lunar.getLiuYao()}</span></div>
